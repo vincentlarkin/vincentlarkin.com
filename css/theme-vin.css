@@ -745,8 +745,7 @@ body.theme-vin::after {
 .theme-vin .commit-item,
 .theme-vin .gallery-item,
 .theme-vin .section-toggle,
-.theme-vin .section-content,
-.theme-vin .bookshelf-empty {
+.theme-vin .section-content {
   border-color: var(--vin-line);
   background: rgba(5, 5, 5, 0.56);
 }

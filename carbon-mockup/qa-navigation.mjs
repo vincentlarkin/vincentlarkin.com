@@ -62,7 +62,7 @@ for (const mode of ['native', 'fallback', 'reduced', 'mobile']) {
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(650);
   await page.goForward();
   await expect(page).toHaveURL(/about.html$/);
-  await tab('News / Books', '/news.html');
+  await tab('Articles', '/news.html');
   await tab('Changelog', '/changelog.html');
   await tab('Home', '/');
   // A repeat click does not create another history entry or animation.
@@ -75,7 +75,7 @@ for (const mode of ['native', 'fallback', 'reduced', 'mobile']) {
       document.querySelector(`#root header a[href="${path}"]`).click();
   });
   await expect(page).toHaveURL(/news.html$/);
-  await expect(page).toHaveTitle('News / Books — vincentlarkin.com');
+  await expect(page).toHaveTitle('Articles — vincentlarkin.com');
   await page.evaluate(() => window.transitionFinished);
   expect(documents).toBe(1);
   if (mode === 'reduced' || mode === 'fallback') expect(await page.evaluate(() => window.transitions)).toBe(0);
@@ -86,7 +86,7 @@ for (const mode of ['native', 'fallback', 'reduced', 'mobile']) {
     // Refresh and a direct document entry still work with the static host.
     await page.reload();
     await page.locator('#root .brand-lockup').waitFor();
-    await expect(page).toHaveTitle('News / Books — vincentlarkin.com');
+    await expect(page).toHaveTitle('Articles — vincentlarkin.com');
     await page.goto('http://127.0.0.1:4173/articles/learson-dies.html');
     await page.locator('#root .document-page').waitFor();
     await page.evaluate(() => { window.headerIdentity = document.querySelector('#root header'); window.holidayIdentity = document.querySelector('.holiday-strip'); });

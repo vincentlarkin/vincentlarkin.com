@@ -12,7 +12,7 @@ export function usePageNavigation({ route, paths, setPage, closeMenus, main }) {
       about: "About — vincentlarkin.com",
       projects: "Projects — vincentlarkin.com",
       gallery: "Gallery — vincentlarkin.com",
-      reading: "News / Books — vincentlarkin.com",
+      reading: "Articles — vincentlarkin.com",
       changelog: "Changelog — vincentlarkin.com",
     };
     const production = !!window.sitePreferences;

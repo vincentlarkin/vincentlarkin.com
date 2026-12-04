@@ -74,7 +74,7 @@ export const navigation = [
   { id: "about", label: "About" },
   { id: "projects", label: "Projects", star: true },
   { id: "gallery", label: "Gallery" },
-  { id: "reading", label: "News / Books" },
+  { id: "reading", label: "Articles" },
   { id: "changelog", label: "Changelog" },
 ];
 export const projects = [
@@ -191,6 +191,21 @@ export const changes = [
     category: "Projects",
   },
 ];
+export const papers = [
+  {
+    title: "Do Looped Transformers Forget More?",
+    subtitle: "Weight Sharing and Catastrophic Forgetting in Continual Pretraining",
+    author: "Vincent Larkin",
+    orcid: "0009-0005-2620-5869",
+    date: "Dec 3, 2026",
+    type: "Preprint",
+    summary:
+      "Does running the same layers several times per pass change how much a language model forgets when it keeps training on new data? Three GPT-2-style models, 1B tokens of pretraining, four months of Wikipedia edits.",
+    doi: "10.5281/zenodo.24766447",
+    code: "https://github.com/vincentlarkin/looping-transformers-paper",
+  },
+];
+
 export const articles = [
   {
     category: "Society & Culture",
@@ -198,12 +213,16 @@ export const articles = [
     title:
       "George H.W. Bush reflects on aging and the importance of family in letter to his children",
     file: "bush-aging-family.html",
+    author: "Andrew O’Reilly",
+    source: "Fox News",
   },
   {
     category: "Society & Culture",
     date: "Oct 7, 2018",
     title: "What Killed Anthony Bourdain?",
     file: "bourdain-love-addiction.html",
+    author: "Stanton Peele",
+    source: "Psychology Today",
   },
   {
     category: "Society & Culture",
@@ -211,42 +230,56 @@ export const articles = [
     title:
       "Mike Pence dumped his college fiancee for being a ‘sinner’ and narced on his beer-drinking frat bros",
     file: "pence-fiancee.html",
+    author: "Martin Cizmar",
+    source: "Raw Story",
   },
   {
     category: "Society & Culture",
     date: "Jun 15, 2018",
     title: "You’re not alone in the uncomfortable silence of loss",
     file: "youre-not-alone-loss.html",
+    author: "Teddy Allen",
+    source: "The Shreveport Times",
   },
   {
     category: "Health & Medicine",
     date: "Jun 25, 2025",
     title: "Rethinking ‘end of life’ for aging medical equipment",
     file: "medical-equipment-end-of-life.html",
+    author: "Keri Stephens",
+    source: "DOTmed",
   },
   {
     category: "Health & Medicine",
     date: "Dec 6, 2017",
     title: "Why are America’s farmers killing themselves in record numbers?",
     file: "farmers-suicides.html",
+    author: "Debbie Weingarten",
+    source: "The Guardian",
   },
   {
     category: "Health & Medicine",
     date: "Jun 16, 2017",
     title: "Why a stay in the ICU can leave patients worse off",
     file: "icu-worse-off.html",
+    author: "PBS NewsHour",
+    source: "PBS NewsHour",
   },
   {
     category: "Health & Medicine",
     date: "Feb 29, 2012",
     title: "Killing babies no different from abortion, experts say",
     file: "abortion-babies.html",
+    author: "Stephen Adams",
+    source: "The Telegraph",
   },
   {
     category: "Politics & International Relations",
     date: "Apr 4, 2019",
     title: "We Are Too Weak to Stop Israel",
     file: "weak-to-stop-israel.html",
+    author: "Raja Shehadeh",
+    source: "The New York Times",
   },
   {
     category: "Politics & International Relations",
@@ -254,11 +287,15 @@ export const articles = [
     title:
       "Chinese finance ministry official says ‘optimistic’ on trade war breakthrough",
     file: "trade-war-breakthrough.html",
+    author: "Yawen Chen",
+    source: "Reuters",
   },
   {
     category: "Business & Technology",
     date: "Nov 6, 1996",
     title: "T. Vincent Learson, 84, I.B.M. Chief, Dies",
     file: "learson-dies.html",
+    author: "Steve Lohr",
+    source: "The New York Times",
   },
 ];

@@ -3,7 +3,7 @@ export const translations = {
   Home: ["Início", "ホーム"],
   About: ["Sobre", "プロフィール"],
   Gallery: ["Galeria", "ギャラリー"],
-  "News / Books": ["Notícias / Livros", "記事・本"],
+  Articles: ["Artigos", "記事"],
   Changelog: ["Alterações", "更新履歴"],
   Privacy: ["Privacidade", "プライバシー"],
   Theme: ["Tema", "テーマ"],
@@ -22,9 +22,13 @@ export const translations = {
     "Fotografias mensais, 2025–2026.",
     "月ごとの写真、2025–2026年。",
   ],
-  "Saved articles and books.": [
-    "Artigos guardados e livros.",
-    "保存した記事と本。",
+  "My latest paper and saved articles.": [
+    "O meu artigo mais recente e artigos guardados.",
+    "最新の論文と保存した記事。",
+  ],
+  "My latest research, and articles worth keeping.": [
+    "A minha investigação mais recente e artigos que vale a pena guardar.",
+    "最新の研究と、残しておきたい記事。",
   ],
   "Website updates and history.": [
     "Atualizações e histórico do site.",
@@ -162,16 +166,19 @@ export const translations = {
     "Não foi possível copiar. Selecione o endereço acima.",
     "コピーできませんでした。上のメールアドレスを選択してください。",
   ],
-  Bookshelf: ["Estante", "本棚"],
-  "Work in progress": ["Em construção", "準備中"],
-  "Books I’m reading or have recently read.": [
-    "Livros que estou a ler ou li recentemente.",
-    "読んでいる本、最近読んだ本。",
-  ],
-  "No books added yet.": [
-    "Ainda não foram adicionados livros.",
-    "まだ本は追加されていません。",
-  ],
+  "Latest paper": ["Artigo mais recente", "最新の論文"],
+  Preprint: ["Pré-publicação", "プレプリント"],
+  "Read the paper on Zenodo": ["Ler o artigo no Zenodo", "Zenodoで論文を読む"],
+  "Code and results": ["Código e resultados", "コードと結果"],
+  "Saved articles": ["Artigos guardados", "保存した記事"],
+  PAPER: ["ARTIGO", "論文"],
+  ARTICLES: ["ARTIGOS", "記事"],
+  TOPICS: ["TEMAS", "トピック"],
+  "Does running the same layers several times per pass change how much a language model forgets when it keeps training on new data? Three GPT-2-style models, 1B tokens of pretraining, four months of Wikipedia edits.":
+    [
+      "Executar as mesmas camadas várias vezes por passagem muda o quanto um modelo de linguagem esquece quando continua a treinar com dados novos? Três modelos ao estilo GPT-2, 1 mil milhões de tokens de pré-treino e quatro meses de edições da Wikipédia.",
+      "同じ層を1回の計算で何度も通すと、言語モデルが新しいデータで学習を続けたときの忘却は変わるのか。GPT-2型モデル3種、事前学習10億トークン、Wikipedia編集4か月分で検証。",
+    ],
   "Website updates from GitHub.": [
     "Atualizações do site no GitHub.",
     "GitHub にあるサイトの更新履歴。",

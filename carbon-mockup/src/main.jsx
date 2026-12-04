@@ -45,7 +45,7 @@ import {
   Sun,
   UserAvatar,
   Image as ImageIcon,
-  Book,
+  Document,
   Code,
   Launch,
   Email,
@@ -63,7 +63,15 @@ import "@fontsource/ibm-plex-sans/latin-400.css";
 import "@fontsource/ibm-plex-sans/latin-500.css";
 import "@fontsource/ibm-plex-sans/latin-600.css";
 import "@fontsource/ibm-plex-mono/latin-400.css";
-import { photos, photoSrc, navigation, changes, articles, projects } from "./data";
+import {
+  photos,
+  photoSrc,
+  navigation,
+  changes,
+  articles,
+  papers,
+  projects,
+} from "./data";
 import "./styles.scss";
 import { t, language } from "./translations";
 import { HolidayBanner, useHolidays } from "./HolidayBanner";
@@ -233,9 +241,9 @@ function Home({ onPhoto }) {
       meta: "02",
     },
     {
-      title: "News / Books",
-      text: "Saved articles and books.",
-      icon: Book,
+      title: "Articles",
+      text: "My latest paper and saved articles.",
+      icon: Document,
       href: hrefFor("reading"),
       meta: "03",
     },
@@ -652,62 +660,153 @@ function About() {
   );
 }
 
+// The official ORCID iD icon (https://info.orcid.org/brand-guidelines/).
+function OrcidIcon({ size = 16 }) {
+  return (
+    <svg
+      className="orcid-icon"
+      width={size}
+      height={size}
+      viewBox="0 0 256 256"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path
+        fill="#A6CE39"
+        d="M256 128c0 70.7-57.3 128-128 128S0 198.7 0 128 57.3 0 128 0s128 57.3 128 128z"
+      />
+      <path fill="#fff" d="M86.3 186.2H70.9V79.1h15.4v107.1z" />
+      <path
+        fill="#fff"
+        d="M108.9 79.1h41.6c39.6 0 57 28.3 57 53.6 0 27.5-21.5 53.6-56.8 53.6h-41.8V79.1zm15.4 93.3h24.5c34.9 0 42.9-26.5 42.9-39.7C191.7 111.2 178 93 148 93h-23.7v79.4z"
+      />
+      <path
+        fill="#fff"
+        d="M88.7 56.8c0 5.5-4.5 10.1-10.1 10.1s-10.1-4.6-10.1-10.1c0-5.6 4.5-10.1 10.1-10.1s10.1 4.6 10.1 10.1z"
+      />
+    </svg>
+  );
+}
+
+const yearOf = (date) => date.slice(-4);
+
+function PaperFeature({ paper }) {
+  const url = `https://doi.org/${paper.doi}`;
+  return (
+    <article className="paper-feature">
+      <div className="paper-eyebrow">
+        <span className="mono">{t("Latest paper")}</span>
+        <Tag type="green" size="sm">
+          {t(paper.type)}
+        </Tag>
+      </div>
+      <h2 className="paper-title">
+        <StarFilled size={24} className="paper-star" aria-hidden="true" />
+        <a href={url} {...external}>
+          {paper.title}
+        </a>
+      </h2>
+      <p className="paper-subtitle">{paper.subtitle}</p>
+      <p className="byline">
+        <span>{paper.author}</span>
+        <a
+          className="orcid-link"
+          href={`https://orcid.org/${paper.orcid}`}
+          aria-label={`ORCID iD ${paper.orcid}`}
+          title={`ORCID iD ${paper.orcid}`}
+          {...external}
+        >
+          <OrcidIcon />
+        </a>
+        <span aria-hidden="true">·</span>
+        <time dateTime={yearOf(paper.date)} title={paper.date}>
+          {yearOf(paper.date)}
+        </time>
+      </p>
+      <p className="paper-summary">{t(paper.summary)}</p>
+      <div className="paper-links">
+        <a className="text-link" href={url} {...external}>
+          {t("Read the paper on Zenodo")}
+          <ArrowUpRight size={16} />
+        </a>
+        <a className="text-link" href={paper.code} {...external}>
+          {t("Code and results")}
+          <LogoGithub size={16} />
+        </a>
+        <span className="mono paper-doi">DOI {paper.doi}</span>
+      </div>
+    </article>
+  );
+}
+
 function Reading() {
+  const categories = [...new Set(articles.map((a) => a.category))];
+  const pad = (n) => String(n).padStart(2, "0");
   return (
     <>
-      <PageLead label={t("News / Books")} title={t("News / Books")}>
-        {t("Saved articles and books.")}
+      <PageLead label={t("Articles")} title={t("Articles")}>
+        {t("My latest research, and articles worth keeping.")}
       </PageLead>
       <section className="wrap reading-layout">
         <div className="reading-aside">
-          <span className="mono">11 ARTICLES / 4 TOPICS</span>
+          <span className="mono">
+            {pad(papers.length)} {t("PAPER")} / {pad(articles.length)}{" "}
+            {t("ARTICLES")} / {pad(categories.length)} {t("TOPICS")}
+          </span>
         </div>
         <div>
-          <Accordion align="start">
-            {[...new Set(articles.map((a) => a.category))].map(
-              (category, i) => (
-                <AccordionItem
-                  key={t(category)}
-                  title={
-                    <span className="accordion-title">
-                      {t(category)}
-                      <span className="mono">
-                        0
-                        {articles.filter((a) => a.category === category).length}
-                      </span>
-                    </span>
-                  }
-                  open={i === 0}
-                >
-                  {articles
-                    .filter((a) => a.category === category)
-                    .map((a) => (
-                      <a
-                        className="article-row"
-                        key={a.file}
-                        href={`/articles/${a.file}`}
-                        {...external}
-                      >
-                        <span className="eyebrow">{a.date}</span>
-                        <span>{a.title}</span>
-                        <ArrowUpRight size={20} />
-                      </a>
-                    ))}
-                </AccordionItem>
-              ),
-            )}
-          </Accordion>
-          <div className="bookshelf">
-            <Book size={40} />
-            <div>
-              <div className="bookshelf-title">
-                <h2>{t("Bookshelf")}</h2>
-                <Tag type="gray">{t("Work in progress")}</Tag>
-              </div>
-              <p>{t("Books I’m reading or have recently read.")}</p>
-              <span className="empty-note">{t("No books added yet.")}</span>
-            </div>
+          {papers.slice(0, 1).map((paper) => (
+            <PaperFeature key={paper.doi} paper={paper} />
+          ))}
+          <div className="reading-heading">
+            <h2>{t("Saved articles")}</h2>
+            <span className="mono">{pad(articles.length)}</span>
           </div>
+          <Accordion align="start">
+            {categories.map((category, i) => (
+              <AccordionItem
+                key={t(category)}
+                title={
+                  <span className="accordion-title">
+                    {t(category)}
+                    <span className="mono">
+                      {pad(articles.filter((a) => a.category === category).length)}
+                    </span>
+                  </span>
+                }
+                open={i === 0}
+              >
+                {articles
+                  .filter((a) => a.category === category)
+                  .map((a) => (
+                    <a
+                      className="article-row"
+                      key={a.file}
+                      href={`/articles/${a.file}`}
+                      {...external}
+                    >
+                      <span className="article-text">
+                        <span className="article-title">{a.title}</span>
+                        <span className="byline">
+                          {a.author !== a.source && (
+                            <>
+                              <span>{a.author}</span>
+                              <span aria-hidden="true">·</span>
+                            </>
+                          )}
+                          <time dateTime={yearOf(a.date)} title={a.date}>
+                            {yearOf(a.date)}
+                          </time>
+                          <span aria-hidden="true">·</span>
+                          <cite className="byline-source">{a.source}</cite>
+                        </span>
+                      </span>
+                      <ArrowUpRight size={20} />
+                    </a>
+                  ))}
+              </AccordionItem>
+            ))}
+          </Accordion>
         </div>
       </section>
     </>

@@ -31,7 +31,7 @@ const embeddedTranslations = {
     'nav-home':      { en: 'Home',                       pt: 'In\u00EDcio',                       ja: '\u30DB\u30FC\u30E0' },
     'nav-about':     { en: 'About',                      pt: 'Sobre',                             ja: '\u30D7\u30ED\u30D5\u30A3\u30FC\u30EB' },
     'nav-projects':  { en: 'Projects',                   pt: 'Projetos',                          ja: '\u30D7\u30ED\u30B8\u30A7\u30AF\u30C8' },
-    'nav-news':      { en: 'News / Books',               pt: 'Not\u00EDcias / Livros',            ja: '\u30CB\u30E5\u30FC\u30B9 / \u672C' },
+    'nav-news':      { en: 'Articles',               pt: 'Artigos',                         ja: '\u8A18\u4E8B' },
     'nav-gallery':   { en: 'Gallery',                    pt: 'Galeria',                           ja: '\u30AE\u30E3\u30E9\u30EA\u30FC' },
     'nav-changelog': { en: 'Changelog',                  pt: 'Changelog',                         ja: '\u66F4\u65B0\u5C65\u6B74' },
     'nav-louisiana': { en: 'Louisiana911',               pt: 'Louisiana911',                      ja: 'Louisiana911' },
@@ -103,24 +103,20 @@ const embeddedTranslations = {
     'bio-tag-reading':     { en: 'Reading',            pt: 'Leitura',                 ja: '\u8AAD\u66F8' }
   },
   news: {
-    'news-title': { en: 'News / Books', pt: 'Not\u00EDcias / Livros', ja: '\u30CB\u30E5\u30FC\u30B9 / \u672C' },
+    'news-title': { en: 'Articles', pt: 'Artigos', ja: '\u8A18\u4E8B' },
     'news-description': {
-      en: 'Interesting articles from the internet and my bookshelf.',
-      pt: 'Artigos interessantes da internet e minha estante de livros.',
-      ja: '\u30A4\u30F3\u30BF\u30FC\u30CD\u30C3\u30C8\u306E\u8208\u5473\u6DF1\u3044\u8A18\u4E8B\u3068\u79C1\u306E\u672C\u68DA\u3002'
+      en: 'My latest research, and articles worth keeping.',
+      pt: 'A minha investiga\u00E7\u00E3o mais recente e artigos que vale a pena guardar.',
+      ja: '\u6700\u65B0\u306E\u7814\u7A76\u3068\u3001\u6B8B\u3057\u3066\u304A\u304D\u305F\u3044\u8A18\u4E8B\u3002'
     },
+    'paper-eyebrow': { en: 'Latest paper', pt: 'Artigo mais recente', ja: '\u6700\u65B0\u306E\u8AD6\u6587' },
+    'paper-type':    { en: 'Preprint', pt: 'Pr\u00E9-publica\u00E7\u00E3o', ja: '\u30D7\u30EC\u30D7\u30EA\u30F3\u30C8' },
+    'paper-read':    { en: 'Read the paper on Zenodo', pt: 'Ler o artigo no Zenodo', ja: 'Zenodo\u3067\u8AD6\u6587\u3092\u8AAD\u3080' },
+    'paper-code':    { en: 'Code and results', pt: 'C\u00F3digo e resultados', ja: '\u30B3\u30FC\u30C9\u3068\u7D50\u679C' },
     'news-section-society':  { en: 'Society & Culture',                  pt: 'Sociedade e Cultura',                              ja: '\u793E\u4F1A\u3068\u6587\u5316' },
     'news-section-health':   { en: 'Health & Medicine',                  pt: 'Sa\u00FAde e Medicina',                            ja: '\u5065\u5EB7\u3068\u533B\u5B66' },
     'news-section-politics': { en: 'Politics & International Relations', pt: 'Pol\u00EDtica e Rela\u00E7\u00F5es Internacionais', ja: '\u653F\u6CBB\u3068\u56FD\u969B\u95A2\u4FC2' },
-    'news-section-business': { en: 'Business & Technology',              pt: 'Neg\u00F3cios e Tecnologia',                        ja: '\u30D3\u30B8\u30CD\u30B9\u3068\u30C6\u30AF\u30CE\u30ED\u30B8\u30FC' },
-    'bookshelf-title': { en: 'Bookshelf', pt: 'Estante de Livros', ja: '\u672C\u68DA' },
-    'bookshelf-subtitle': {
-      en: 'Books I find insightful or good to have on hand.',
-      pt: 'Livros que encontro interessantes ou bons para ter em m\u00E3os.',
-      ja: '\u8208\u5473\u6DF1\u3044\u672C\u3084\u624B\u5143\u306B\u7F6E\u3044\u3066\u304A\u304D\u305F\u3044\u672C\u3002'
-    },
-    'bookshelf-empty-text': { en: 'No books added yet.',  pt: 'Nenhum livro adicionado ainda.', ja: '\u307E\u3060\u672C\u306F\u8FFD\u52A0\u3055\u308C\u3066\u3044\u307E\u305B\u3093\u3002' },
-    'wip-badge':            { en: 'Work in Progress',     pt: 'Em Progresso',                   ja: '\u5236\u4F5C\u4E2D' }
+    'news-section-business': { en: 'Business & Technology',              pt: 'Neg\u00F3cios e Tecnologia',                        ja: '\u30D3\u30B8\u30CD\u30B9\u3068\u30C6\u30AF\u30CE\u30ED\u30B8\u30FC' }
   },
   gallery: {
     'gallery-title': { en: 'Gallery', pt: 'Galeria', ja: '\u30AE\u30E3\u30E9\u30EA\u30FC' },

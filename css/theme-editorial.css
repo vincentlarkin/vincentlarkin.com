@@ -645,8 +645,7 @@ body.theme-light::after { display: none; content: none; }
 .theme-light .gallery-item,
 .theme-light .commit-item,
 .theme-light .section-toggle,
-.theme-light .section-content,
-.theme-light .bookshelf-empty {
+.theme-light .section-content {
   border-color: var(--ol-rule);
   background: var(--ol-card);
   color: var(--ol-fg);
