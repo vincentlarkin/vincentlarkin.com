@@ -26,7 +26,7 @@
   }
   let legacyStyles;
   function loadLegacyStyles() {
-    return legacyStyles ||= Promise.all(['styles', 'theme-retro', 'theme-vin', 'theme-editorial'].map(name => stylesheet(`/css/${name}.css?v=20261204-articles`)));
+    return legacyStyles ||= Promise.all(['styles', 'theme-retro', 'theme-vin', 'theme-editorial'].map(name => stylesheet(`/css/${name}.css?v=20261204-anchors`)));
   }
   // Start both downloads in the head, without waiting for the document,
   // legacy scripts, a manifest round trip, or the stylesheet to finish first.
@@ -109,6 +109,9 @@
       document.body.appendChild(root);
       module.mount(root);
       Array.from(document.body.children).forEach(element => { if (element !== root) element.hidden = true; });
+      // The original markup stays hidden in the page. Its ids would otherwise
+      // shadow the rendered copy's, so #section links would target it.
+      originalMain?.querySelectorAll('[id]').forEach(element => element.removeAttribute('id'));
       document.getElementById('carbon-startup-style')?.remove();
     }
   };

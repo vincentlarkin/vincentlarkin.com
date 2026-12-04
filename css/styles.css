@@ -1198,8 +1198,9 @@ main.gallery-page {
 .article-figure img,
 .article-figure video {
   display: block;
-  width: 100%;
+  max-width: 100%;
   height: auto;
+  margin: 0 auto;
   border: 1px solid var(--border);
 }
 
@@ -1300,6 +1301,10 @@ main.gallery-page {
 .paper-secnum {
   color: var(--muted);
   margin-right: 0.4rem;
+}
+
+.paper-page [id] {
+  scroll-margin-top: 1rem;
 }
 
 .paper-table,

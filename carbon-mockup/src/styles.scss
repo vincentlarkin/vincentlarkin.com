@@ -127,7 +127,7 @@ body {
 }
 
 // Saved articles and the paper: a reading column inside the document page.
-// The lead figure, tables and paper figures may use the full document width.
+// Wide paper tables and figures may use the full document width.
 .document-page .article-page,
 .document-page .paper-page {
   display: grid;
@@ -139,7 +139,6 @@ body {
   grid-column: 2;
   min-width: 0;
 }
-.document-page .article-page > .article-lead,
 .document-page .paper-page > .paper-wide {
   grid-column: 1 / -1;
 }
@@ -248,16 +247,15 @@ body {
 .document-page .article-lead {
   margin: 0 0 40px;
 }
+// Images keep their own width attribute as an upper bound, so a small
+// photo is never stretched; larger ones fill the reading column.
 .document-page .article-figure img,
 .document-page .article-figure video {
   display: block;
-  width: 100%;
+  max-width: 100%;
   height: auto;
+  margin-inline: auto;
   background: var(--cds-layer-01);
-}
-.document-page .article-figure img[width="880"],
-.document-page .article-figure img[width="940"] {
-  max-width: 880px;
 }
 .document-page .article-figure figcaption {
   margin-top: 8px;
@@ -415,6 +413,10 @@ body {
 }
 .document-page .paper-page [id] {
   scroll-margin-top: 80px;
+}
+// Sections receive focus when reached from the contents; no ring for that.
+.document-page [tabindex="-1"]:focus {
+  outline: none;
 }
 .document-page .paper-page a.cite {
   text-decoration: none;

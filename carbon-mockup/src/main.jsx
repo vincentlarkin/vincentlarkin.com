@@ -874,8 +874,29 @@ function Changelog() {
 }
 
 function DocumentPage() {
+  const page = useRef();
+  // The browser's own jump to #section happens before Carbon renders the
+  // page, so a direct link to a section is scrolled here once it exists.
+  useEffect(() => {
+    if (location.hash.length < 2) return;
+    let id;
+    try {
+      id = decodeURIComponent(location.hash.slice(1));
+    } catch {
+      return;
+    }
+    const target = page.current?.querySelector(`[id="${CSS.escape(id)}"]`);
+    if (!target) return;
+    target.scrollIntoView({ block: "start" });
+    const landed = scrollY;
+    // Web fonts can shift the layout; settle again unless the reader moved.
+    document.fonts?.ready.then(() => {
+      if (scrollY === landed) target.scrollIntoView({ block: "start" });
+    });
+  }, []);
   return (
     <div
+      ref={page}
       className="wrap document-page"
       dangerouslySetInnerHTML={{
         __html: window.carbonPage?.content || '<h1>{t("Page not found")}</h1>',

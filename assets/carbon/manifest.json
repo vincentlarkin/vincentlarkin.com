@@ -40,12 +40,12 @@
     "src": "node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2"
   },
   "src/main.jsx": {
-    "file": "assets/main-ch-zJCAH.js",
+    "file": "assets/main-CShQs9dL.js",
     "name": "main",
     "src": "src/main.jsx",
     "isEntry": true,
     "css": [
-      "assets/main-Dif1-1Xy.css"
+      "assets/main-B7KqlwxO.css"
     ],
     "assets": [
       "assets/ibm-plex-sans-latin-300-normal-b4i7YzLG.woff2",

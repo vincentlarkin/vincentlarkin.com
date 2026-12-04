@@ -24,8 +24,23 @@ export function usePageNavigation({ route, paths, setPage, closeMenus, main }) {
     let sequence = 0;
     let transition;
     let animation;
+    let shown = originalRoute;
     const rememberScroll = () => positions.set(key, [scrollX, scrollY]);
     rememberScroll();
+    // Fragment targets live in the Carbon copy of the page, not the hidden
+    // original markup.
+    const findTarget = (hash) => {
+      if (!hash || hash.length < 2) return null;
+      let id;
+      try {
+        id = decodeURIComponent(hash.slice(1));
+      } catch {
+        return null;
+      }
+      return main.current?.querySelector(`[id="${CSS.escape(id)}"]`) || null;
+    };
+    const reducedMotion = () =>
+      matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     async function navigate(url, nextPage, pop = false) {
       const request = ++sequence;
@@ -55,6 +70,7 @@ export function usePageNavigation({ route, paths, setPage, closeMenus, main }) {
             "content",
             `https://vincentlarkin.com${location.pathname}`,
           );
+        shown = nextPage;
         flushSync(() => {
           setPage(nextPage);
           closeMenus();
@@ -66,7 +82,7 @@ export function usePageNavigation({ route, paths, setPage, closeMenus, main }) {
         });
         main.current?.focus({ preventScroll: true });
       };
-      if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if (reducedMotion()) {
         commit();
       } else if (document.startViewTransition) {
         transition = document.startViewTransition(commit);
@@ -108,6 +124,28 @@ export function usePageNavigation({ route, paths, setPage, closeMenus, main }) {
         return;
       const url = new URL(link.href, location.href);
       if (url.origin !== location.origin) return;
+      // Links to a section of the current page (a paper's contents) scroll
+      // within the page and get their own history entry.
+      if (
+        production &&
+        url.hash &&
+        url.pathname === location.pathname &&
+        url.search === location.search
+      ) {
+        const target = findTarget(url.hash);
+        if (!target) return;
+        event.preventDefault();
+        rememberScroll();
+        key = crypto.randomUUID();
+        history.pushState({ carbonNavigationKey: key }, "", url.href);
+        target.scrollIntoView({
+          block: "start",
+          behavior: reducedMotion() ? "instant" : "smooth",
+        });
+        if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
+        target.focus({ preventScroll: true });
+        return;
+      }
       const nextPage = production
         ? Object.keys(titles).find(
             (id) =>
@@ -126,7 +164,29 @@ export function usePageNavigation({ route, paths, setPage, closeMenus, main }) {
       }
       navigate(url.href, nextPage);
     }
-    const onPop = () => navigate(location.href, route(), true);
+    // Back/Forward between sections of the same page restores the scroll
+    // position (or the section) without re-rendering the page.
+    const onPop = () => {
+      const nextPage = route();
+      if (!production || nextPage !== shown) {
+        navigate(location.href, nextPage, true);
+        return;
+      }
+      ++sequence;
+      const known = history.state?.carbonNavigationKey;
+      if (known && positions.has(known)) {
+        key = known;
+        const [left, top] = positions.get(known);
+        window.scrollTo({ left, top, behavior: "instant" });
+        return;
+      }
+      key = known || crypto.randomUUID();
+      if (!known)
+        history.replaceState({ ...history.state, carbonNavigationKey: key }, "");
+      const target = findTarget(location.hash);
+      if (target) target.scrollIntoView({ block: "start" });
+      else window.scrollTo({ left: 0, top: 0, behavior: "instant" });
+    };
     document.addEventListener("click", onClick);
     window.addEventListener("popstate", onPop);
     window.addEventListener("scroll", rememberScroll, { passive: true });
