@@ -72,6 +72,7 @@ const embeddedTranslations = {
     'label-github':        { en: 'Github',                  pt: 'Github',                         ja: 'Github' },
     'label-email':         { en: 'Email',                   pt: 'Email',                          ja: '\u30E1\u30FC\u30EB' },
     'label-linkedin':      { en: 'LinkedIn',                pt: 'LinkedIn',                       ja: 'LinkedIn' },
+    'label-orcid':         { en: 'ORCID iD',                pt: 'ORCID iD',                       ja: 'ORCID iD' },
 
     'bio-tagline':         { en: 'Director of Operations',
                              pt: 'Diretor de Opera\u00E7\u00F5es',
@@ -111,7 +112,8 @@ const embeddedTranslations = {
     },
     'paper-eyebrow': { en: 'Latest paper', pt: 'Artigo mais recente', ja: '\u6700\u65B0\u306E\u8AD6\u6587' },
     'paper-type':    { en: 'Preprint', pt: 'Pr\u00E9-publica\u00E7\u00E3o', ja: '\u30D7\u30EC\u30D7\u30EA\u30F3\u30C8' },
-    'paper-read':    { en: 'Read the paper on Zenodo', pt: 'Ler o artigo no Zenodo', ja: 'Zenodo\u3067\u8AD6\u6587\u3092\u8AAD\u3080' },
+    'paper-read':    { en: 'Read the paper', pt: 'Ler o artigo', ja: '\u8AD6\u6587\u3092\u8AAD\u3080' },
+    'paper-source':  { en: 'Source on Zenodo', pt: 'Fonte no Zenodo', ja: 'Zenodo\u306E\u539F\u672C' },
     'paper-code':    { en: 'Code and results', pt: 'C\u00F3digo e resultados', ja: '\u30B3\u30FC\u30C9\u3068\u7D50\u679C' },
     'news-section-society':  { en: 'Society & Culture',                  pt: 'Sociedade e Cultura',                              ja: '\u793E\u4F1A\u3068\u6587\u5316' },
     'news-section-health':   { en: 'Health & Medicine',                  pt: 'Sa\u00FAde e Medicina',                            ja: '\u5065\u5EB7\u3068\u533B\u5B66' },

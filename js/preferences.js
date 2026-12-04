@@ -26,7 +26,7 @@
   }
   let legacyStyles;
   function loadLegacyStyles() {
-    return legacyStyles ||= Promise.all(['styles', 'theme-retro', 'theme-vin', 'theme-editorial'].map(name => stylesheet(`/css/${name}.css?v=20261204-paper`)));
+    return legacyStyles ||= Promise.all(['styles', 'theme-retro', 'theme-vin', 'theme-editorial'].map(name => stylesheet(`/css/${name}.css?v=20261204-articles`)));
   }
   // Start both downloads in the head, without waiting for the document,
   // legacy scripts, a manifest round trip, or the stylesheet to finish first.

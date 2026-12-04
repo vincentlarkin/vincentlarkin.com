@@ -100,6 +100,448 @@ body {
   color: var(--cds-text-secondary);
   margin-block: 16px 32px;
 }
+
+// The Carbon reset sets `font: inherit` on inline elements; restore their meaning
+// for editorial content.
+.document-page em,
+.document-page i,
+.document-page cite {
+  font-style: italic;
+}
+.document-page strong,
+.document-page b {
+  font-weight: 600;
+}
+.document-page sup,
+.document-page sub {
+  position: relative;
+  font-size: 0.75em;
+  line-height: 0;
+  vertical-align: baseline;
+}
+.document-page sup {
+  top: -0.5em;
+}
+.document-page sub {
+  bottom: -0.25em;
+}
+
+// Saved articles and the paper: a reading column inside the document page.
+// The lead figure, tables and paper figures may use the full document width.
+.document-page .article-page,
+.document-page .paper-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 720px) minmax(0, 1fr);
+  overflow-wrap: break-word;
+}
+.document-page .article-page > *,
+.document-page .paper-page > * {
+  grid-column: 2;
+  min-width: 0;
+}
+.document-page .article-page > .article-lead,
+.document-page .paper-page > .paper-wide {
+  grid-column: 1 / -1;
+}
+.document-page .article-header {
+  padding-bottom: 24px;
+  margin-bottom: 40px;
+  border-bottom: 1px solid var(--cds-border-subtle-01);
+}
+.document-page .article-kicker {
+  margin: 0 0 16px;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+  color: var(--cds-text-secondary);
+}
+.document-page .article-kicker a {
+  color: var(--cds-link-primary);
+  text-decoration: none;
+}
+.document-page .article-kicker a:hover {
+  text-decoration: underline;
+}
+.document-page .article-header h1 {
+  margin: 0;
+  font-size: clamp(30px, 4.2vw, 44px);
+  font-weight: 400;
+  line-height: 1.18;
+  letter-spacing: 0;
+  overflow-wrap: break-word;
+}
+.document-page .article-dek {
+  margin: 16px 0 0;
+  font-size: 20px;
+  font-weight: 300;
+  line-height: 1.45;
+  color: var(--cds-text-secondary);
+}
+.document-page .article-byline {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 24px;
+}
+.document-page .article-avatar {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--cds-layer-01);
+}
+.document-page .article-byline p {
+  margin: 0;
+  line-height: 1.4;
+}
+.document-page .article-author {
+  font-size: 16px;
+  font-weight: 600;
+}
+.document-page .article-role {
+  display: block;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--cds-text-secondary);
+}
+.document-page .article-dateline {
+  font-size: 14px;
+  color: var(--cds-text-secondary);
+}
+.document-page .article-dateline cite {
+  font-style: italic;
+}
+.document-page .article-body {
+  font-size: 18px;
+  line-height: 1.7;
+}
+.document-page .article-body p,
+.document-page .article-body ul,
+.document-page .article-body ol {
+  margin-block: 0 1.25em;
+  line-height: inherit;
+}
+.document-page .article-body ul,
+.document-page .article-body ol {
+  padding-left: 1.5em;
+}
+.document-page .article-body ul {
+  list-style: disc;
+}
+.document-page .article-body ol {
+  list-style: decimal;
+}
+.document-page .article-body li + li {
+  margin-top: 0.5em;
+}
+.document-page .article-body h2 {
+  margin: 2em 0 0.75em;
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1.3;
+}
+.document-page .article-figure {
+  margin: 40px 0;
+}
+.document-page .article-lead {
+  margin: 0 0 40px;
+}
+.document-page .article-figure img,
+.document-page .article-figure video {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--cds-layer-01);
+}
+.document-page .article-figure img[width="880"],
+.document-page .article-figure img[width="940"] {
+  max-width: 880px;
+}
+.document-page .article-figure figcaption {
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--cds-text-secondary);
+}
+.document-page .article-footer {
+  margin-top: 48px;
+  padding-top: 24px;
+  border-top: 1px solid var(--cds-border-subtle-01);
+  font-size: 14px;
+  color: var(--cds-text-secondary);
+}
+.document-page .article-footer p {
+  margin: 0 0 8px;
+}
+.document-page .article-footer cite {
+  font-style: italic;
+}
+// The paper (HTML edition of the Zenodo preprint)
+.document-page .orcid-link {
+  margin-left: 6px;
+  vertical-align: -2px;
+}
+.document-page .paper-record {
+  margin-bottom: 40px;
+  padding: 24px;
+  background: var(--cds-layer-01);
+  border-left: 4px solid #f1c21b;
+}
+.document-page .paper-record p {
+  margin: 0;
+}
+.document-page .paper-record-title {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.document-page .paper-record-text {
+  margin-top: 4px !important;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--cds-text-secondary);
+}
+.document-page .paper-record-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+  margin-top: 16px !important;
+  font-size: 14px;
+}
+.document-page .paper-record-links a {
+  text-decoration: none;
+}
+.document-page .paper-record-links a:hover {
+  text-decoration: underline;
+}
+.document-page .paper-record-links .paper-record-primary {
+  padding: 11px 16px;
+  background: var(--cds-button-primary, #0f62fe);
+  color: var(--cds-text-on-color, #fff);
+}
+.document-page .paper-record-links .paper-record-primary:hover {
+  background: var(--cds-button-primary-hover, #0050e6);
+  text-decoration: none;
+}
+.document-page .paper-record-doi {
+  margin-top: 16px !important;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 12px;
+  color: var(--cds-text-secondary);
+}
+.document-page .paper-abstract h2,
+.document-page .paper-cite h2 {
+  margin: 0 0 12px;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cds-text-secondary);
+}
+.document-page .paper-abstract p {
+  margin: 0 0 1em;
+  font-size: 18px;
+  line-height: 1.65;
+}
+.document-page .paper-toc {
+  margin: 32px 0 8px;
+  border-block: 1px solid var(--cds-border-subtle-01);
+}
+.document-page .paper-toc summary {
+  padding: 14px 0;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.document-page .paper-toc ol {
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.document-page .paper-toc li {
+  padding: 3px 0;
+}
+.document-page .paper-toc .toc-l3 {
+  padding-left: 24px;
+}
+.document-page .paper-toc a {
+  text-decoration: none;
+}
+.document-page .paper-toc a:hover {
+  text-decoration: underline;
+}
+// The paper body's children join the page grid so wide tables and figures can
+// use the full width.
+.document-page .paper-body {
+  display: contents;
+  font-size: 17px;
+}
+.document-page .paper-body > * {
+  grid-column: 2;
+  min-width: 0;
+}
+.document-page .paper-body > .paper-wide {
+  grid-column: 1 / -1;
+}
+.document-page .paper-body p,
+.document-page .paper-body ul {
+  font-size: 17px;
+  line-height: 1.7;
+}
+.document-page .paper-body h2 {
+  margin: 56px 0 16px;
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 1.25;
+  scroll-margin-top: 80px;
+}
+.document-page .paper-body h3 {
+  margin: 40px 0 12px;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.35;
+  scroll-margin-top: 80px;
+}
+.document-page .paper-secnum {
+  margin-right: 8px;
+  color: var(--cds-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.document-page .paper-page [id] {
+  scroll-margin-top: 80px;
+}
+.document-page .paper-page a.cite {
+  text-decoration: none;
+}
+.document-page .paper-page a.cite:hover {
+  text-decoration: underline;
+}
+.document-page .paper-page code {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.9em;
+}
+.document-page .paper-table,
+.document-page .paper-figure {
+  margin: 40px 0;
+}
+.document-page .table-scroll {
+  overflow-x: auto;
+}
+.document-page .paper-table table {
+  margin-inline: auto;
+  border-collapse: collapse;
+  border-block: 2px solid var(--cds-border-strong-01);
+  font-size: 14px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+.document-page .paper-table th,
+.document-page .paper-table td {
+  padding: 8px 12px;
+  text-align: left;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+.document-page .paper-table thead th {
+  font-weight: 600;
+}
+.document-page .paper-table thead tr:last-child th {
+  border-bottom: 1px solid var(--cds-border-strong-01);
+}
+.document-page .paper-table th.col-group {
+  text-align: center;
+  padding-bottom: 6px;
+  // Booktabs-style partial rule under each column group
+  background: linear-gradient(var(--cds-border-strong-01), var(--cds-border-strong-01)) center bottom /
+    calc(100% - 16px) 1px no-repeat;
+}
+.document-page .paper-table tbody th {
+  font-weight: 400;
+}
+.document-page .paper-table .num {
+  text-align: right;
+}
+.document-page .paper-table .center {
+  text-align: center;
+}
+.document-page .paper-table tr.row-group > * {
+  border-top: 1px solid var(--cds-border-subtle-01);
+}
+.document-page .paper-table figcaption,
+.document-page .paper-figure figcaption {
+  max-width: 720px;
+  margin: 12px auto 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--cds-text-secondary);
+}
+.document-page .paper-figure-label {
+  font-weight: 600;
+  color: var(--cds-text-primary);
+}
+.document-page .paper-figure img {
+  display: block;
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+  margin-inline: auto;
+  padding: 8px;
+  background: #fff;
+}
+.document-page .paper-figure.paper-wide img {
+  max-width: 960px;
+}
+.document-page .paper-references {
+  padding-left: 0;
+  list-style: none;
+}
+.document-page .paper-body .paper-references li {
+  margin: 0 0 12px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--cds-text-secondary);
+}
+.document-page .paper-references a {
+  overflow-wrap: anywhere;
+}
+.document-page .paper-cite {
+  margin-top: 56px;
+}
+.document-page .paper-cite p {
+  font-size: 15px;
+}
+.document-page .paper-cite pre {
+  margin: 16px 0 0;
+  padding: 16px;
+  overflow-x: auto;
+  background: var(--cds-layer-01);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 13px;
+  line-height: 1.6;
+}
+@media (max-width: 671px) {
+  .document-page {
+    padding-block: 40px 64px;
+  }
+  .document-page .paper-body h2 {
+    font-size: 24px;
+  }
+  .document-page .paper-record {
+    padding: 20px 16px;
+  }
+  .document-page .article-body {
+    font-size: 17px;
+  }
+  .document-page .article-dek {
+    font-size: 18px;
+  }
+}
 button,
 a {
   -webkit-tap-highlight-color: transparent;

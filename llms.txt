@@ -12,6 +12,10 @@
 - [Changelog](https://vincentlarkin.com/changelog.html): Recent updates pulled from the site's public GitHub history.
 - [Privacy Policy](https://vincentlarkin.com/privacy.html): Details about hosting logs, local storage, and third-party services.
 
+## Paper
+
+- [Do Looped Transformers Forget More? Weight Sharing and Catastrophic Forgetting in Continual Pretraining](https://vincentlarkin.com/papers/looped-forgetting.html): HTML edition of the preprint. Version of record: https://doi.org/10.5281/zenodo.24766447
+
 ## Articles
 
 - [Killing babies no different from abortion, experts say](https://vincentlarkin.com/articles/abortion-babies.html)

@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Do Looped Transformers Forget More? — Vincent Larkin</title>
+  <link rel="canonical" href="https://vincentlarkin.com/papers/looped-forgetting.html">
+  <!-- metadata:start -->
+  <meta name="description" content="Preprint by Vincent Larkin: does weight sharing in looped transformers change how much a language model forgets during continual pretraining?">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="Do Looped Transformers Forget More?">
+  <meta property="og:description" content="Preprint by Vincent Larkin: does weight sharing in looped transformers change how much a language model forgets during continual pretraining?">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://vincentlarkin.com/papers/looped-forgetting.html">
+  <meta property="og:image" content="https://vincentlarkin.com/images/papers/looped-forgetting/curves.png">
+  <meta name="citation_title" content="Do Looped Transformers Forget More? Weight Sharing and Catastrophic Forgetting in Continual Pretraining">
+  <meta name="citation_author" content="Larkin, Vincent">
+  <meta name="citation_author_orcid" content="https://orcid.org/0009-0005-2620-5869">
+  <meta name="citation_publication_date" content="2026/12/03">
+  <meta name="citation_publisher" content="Zenodo">
+  <meta name="citation_doi" content="10.5281/zenodo.24766447">
+  <meta name="citation_pdf_url" content="https://zenodo.org/records/24766447/files/looped-forgetting.pdf">
+  <meta name="citation_abstract_html_url" content="https://vincentlarkin.com/papers/looped-forgetting.html">
+  <link rel="alternate" type="application/pdf" href="https://zenodo.org/records/24766447/files/looped-forgetting.pdf" title="PDF on Zenodo">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "ScholarlyArticle", "headline": "Do Looped Transformers Forget More?", "alternativeHeadline": "Weight Sharing and Catastrophic Forgetting in Continual Pretraining", "description": "Preprint by Vincent Larkin: does weight sharing in looped transformers change how much a language model forgets during continual pretraining?", "abstract": "What looped transformers do is apply one stack of layers several times, which gives them the depth of a large model with the parameters of a smaller one. In this paper we ask whether this weight sharing changes how much a language model forgets when it continues training on new data. We pretrain three GPT-2-style models on 1B tokens of FineWeb-Edu: a 3-layer dense model, the same 3 layers looped 4 times, and a 12-layer dense model with the looped model's compute. We then train each on four months of Wikipedia edits, and measure forgetting as the rise in FineWeb-Edu validation loss and learning as the drop in loss on held-out Wikipedia articles. What we find is that at the same continual learning rate, the looped model forgets more than the 3-layer model at each rate, in all three seeds. Against the 12-layer model, which starts from a lower loss, there is no consistent order. The looped model also learns the most at every rate we tried, and it learns as much as the 3-layer model at a third of the rate while forgetting less, in all three seeds. When each model's continual rate is set to the same fraction of its own pretraining rate, the looped model forgets about as much as the 3-layer model and still learns more. Replaying 25% pretraining data removes 85–91% of the forgetting in every model. In this setting we find no evidence that weight sharing makes a model forget more for the amount it learns. Code and model weights are released publicly.", "url": "https://vincentlarkin.com/papers/looped-forgetting.html", "sameAs": "https://doi.org/10.5281/zenodo.24766447", "identifier": {"@type": "PropertyValue", "propertyID": "DOI", "value": "10.5281/zenodo.24766447"}, "author": {"@type": "Person", "name": "Vincent Larkin", "url": "https://vincentlarkin.com/about.html", "sameAs": "https://orcid.org/0009-0005-2620-5869"}, "datePublished": "2026-12-03", "publisher": {"@type": "Organization", "name": "Zenodo"}, "license": "https://creativecommons.org/licenses/by/4.0/", "image": "https://vincentlarkin.com/images/papers/looped-forgetting/curves.webp", "mainEntityOfPage": "https://vincentlarkin.com/papers/looped-forgetting.html"}</script>
+  <!-- metadata:end -->
+  <!-- Favicon for most browsers -->
+<link rel="icon" href="/images/favicons/favicon.ico?v=20260910" type="image/x-icon">
+
+<!-- Standard PNG favicons for various devices -->
+<link rel="apple-touch-icon" sizes="180x180" href="/images/favicons/apple-touch-icon.png?v=20260910">
+<link rel="icon" type="image/png" sizes="32x32"   href="/images/favicons/favicon-32x32.png?v=20260910">
+<link rel="icon" type="image/png" sizes="16x16"   href="/images/favicons/favicon-16x16.png?v=20260910">
+  <link rel="manifest" href="/images/favicons/site.webmanifest?v=20260910">
+
+
+
+  <link rel="stylesheet" href="../css/styles.css?v=20261204-articles">
+  <link rel="stylesheet" href="../css/theme-retro.css?v=20260910-emblem">
+  <link rel="stylesheet" href="../css/theme-vin.css?v=20260803c">
+  <link rel="stylesheet" href="../css/theme-editorial.css?v=20260803c">
+  <style id="carbon-startup-style">/* A real, usable site identity is visible while the application initializes. */ .startup-brand { display: none; } html[data-site-theme^="carbon-"] { background: #fff; color-scheme: light; } html[data-site-theme="carbon-dark"] { background: #161616; color-scheme: dark; } html[data-site-theme^="carbon-"] body { margin: 0; background: inherit; } html[data-site-theme^="carbon-"] #site-header { height: 56px; background: #161616; } html[data-site-theme^="carbon-"] .startup-brand { display: inline-flex; align-items: center; gap: 12px; height: 56px; padding: 0 32px; color: #f4f4f4; text-decoration: none; font: 600 14px/1 "IBM Plex Sans", sans-serif; } .startup-brand img { object-fit: contain; } html[data-site-theme^="carbon-"] #page-content { display: none; } @media (max-width: 600px) { html[data-site-theme^="carbon-"] .startup-brand { padding-inline: 16px; } }</style>
+  <script src="/js/preferences.js?v=20261204-articles" data-carbon-js="/assets/carbon/assets/main-ch-zJCAH.js" data-carbon-css="/assets/carbon/assets/main-Dif1-1Xy.css" data-carbon-font="/assets/carbon/assets/ibm-plex-sans-latin-400-normal-CDDApCn2.woff2"></script>
+  <script defer src="/js/analytics.js?v=20261016"></script>
+</head>
+<body class="theme-light">
+  <noscript>
+    <style>#page-content.is-loading{opacity:1;transform:none}.noscript-fallback{max-width:900px;margin:0 auto;padding:1rem 1.5rem;border-bottom:1px solid #ccc;font-family:Consolas,Monaco,monospace;line-height:1.6}.noscript-fallback nav{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:.35rem}.noscript-fallback a{color:#0055aa}.noscript-note{color:#666;font-size:.9rem;margin-top:.35rem}</style>
+    <div class="noscript-fallback"><strong>vincentlarkin.com</strong><nav aria-label="Basic navigation"><a href="/">Home</a><a href="/about.html">About</a><a href="/projects.html">Projects</a><a href="/news.html">Articles</a><a href="/gallery.html">Gallery</a><a href="/changelog.html">Changelog</a><a href="/privacy.html">Privacy</a><a href="/llms.txt">llms.txt</a></nav><div class="noscript-note">You are either using a very old browser or intentionally blocking scripts. This site will stay readable, but some features and the intended presentation may not work at their best. Thank you for understanding.</div></div>
+  </noscript>
+
+  <div id="site-header"><a class="startup-brand" href="/"><img src="/images/site-emblem-carbon-small.webp" width="36" height="40" alt="">vincentlarkin.com</a></div>
+  <script>
+    (function() {
+      const themes = ['theme-light', 'theme-retro', 'theme-vin'];
+      const saved = window.sitePreferences?.theme || 'theme-light';
+      const initial = themes.includes(saved) ? saved : 'theme-light';
+      document.documentElement.className = initial;
+      document.body.className = initial;
+    })();
+  </script>
+
+  <main>
+    <article class="paper-page">
+      <header class="article-header paper-header">
+        <p class="article-kicker"><a href="/news.html">Articles</a><span aria-hidden="true"> / </span>Preprint</p>
+        <h1>Do Looped Transformers Forget More?</h1>
+        <p class="article-dek">Weight Sharing and Catastrophic Forgetting in Continual Pretraining</p>
+        <div class="article-byline">
+          <div class="article-byline-text">
+            <p class="article-author">Vincent Larkin <a class="orcid-link" href="https://orcid.org/0009-0005-2620-5869" target="_blank" rel="noopener noreferrer" title="ORCID iD 0009-0005-2620-5869"><img loading="lazy" src="/images/orcid-id.svg" width="16" height="16" alt="ORCID iD 0009-0005-2620-5869"></a><span class="article-role">Independent Researcher · <a href="mailto:research@vincentlarkin.com">research@vincentlarkin.com</a></span></p>
+            <p class="article-dateline">Preprint<span aria-hidden="true"> · </span><time datetime="2026-12-03">Dec 3, 2026</time><span aria-hidden="true"> · </span><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></p>
+          </div>
+        </div>
+      </header>
+
+      <aside class="paper-record" aria-label="Version of record">
+        <p class="paper-record-title">The version of record is on Zenodo</p>
+        <p class="paper-record-text">This page is an HTML edition of the preprint for reading in the browser. Please cite the Zenodo DOI.</p>
+        <p class="paper-record-links">
+          <a class="paper-record-primary" href="https://doi.org/10.5281/zenodo.24766447" target="_blank" rel="noopener noreferrer">Read the source on Zenodo ↗</a>
+          <a href="https://zenodo.org/records/24766447/files/looped-forgetting.pdf" target="_blank" rel="noopener noreferrer">PDF</a>
+          <a href="https://github.com/vincentlarkin/looping-transformers-paper" target="_blank" rel="noopener noreferrer">Code and results</a>
+          <a href="#cite">Cite</a>
+        </p>
+        <p class="paper-record-doi">DOI <a href="https://doi.org/10.5281/zenodo.24766447" target="_blank" rel="noopener noreferrer">10.5281/zenodo.24766447</a></p>
+      </aside>
+
+      <section class="paper-abstract" aria-labelledby="abstract">
+        <h2 id="abstract">Abstract</h2>
+<p>What looped transformers do is apply one stack of layers several times, which gives them the depth of a large model with the parameters of a smaller one. In this paper we ask whether this weight sharing changes how much a language model forgets when it continues training on new data. We pretrain three GPT-2-style models on 1B tokens of FineWeb-Edu: a 3-layer dense model, the same 3 layers looped 4 times, and a 12-layer dense model with the looped model's compute. We then train each on four months of Wikipedia edits, and measure forgetting as the rise in FineWeb-Edu validation loss and learning as the drop in loss on held-out Wikipedia articles. What we find is that at the same continual learning rate, the looped model forgets more than the 3-layer model at each rate, in all three seeds. Against the 12-layer model, which starts from a lower loss, there is no consistent order. The looped model also learns the most at every rate we tried, and it learns as much as the 3-layer model at a third of the rate while forgetting less, in all three seeds. When each model's continual rate is set to the same fraction of its own pretraining rate, the looped model forgets about as much as the 3-layer model and still learns more. Replaying 25% pretraining data removes 85–91% of the forgetting in every model. In this setting we find no evidence that weight sharing makes a model forget more for the amount it learns. Code and model weights are released publicly.</p>
+      </section>
+
+      <details class="paper-toc">
+        <summary>Contents</summary>
+        <ol>
+    <li class="toc-l2"><a href="#sec-1">1 Introduction</a></li>
+    <li class="toc-l2"><a href="#sec-2">2 Related work</a></li>
+    <li class="toc-l2"><a href="#sec-3">3 Setup</a></li>
+    <li class="toc-l3"><a href="#sec-3-1">3.1 Models</a></li>
+    <li class="toc-l3"><a href="#sec-3-2">3.2 Pretraining</a></li>
+    <li class="toc-l3"><a href="#sec-3-3">3.3 Continual phase</a></li>
+    <li class="toc-l3"><a href="#sec-3-4">3.4 Metrics</a></li>
+    <li class="toc-l2"><a href="#sec-4">4 Results</a></li>
+    <li class="toc-l3"><a href="#sec-4-1">4.1 Main condition</a></li>
+    <li class="toc-l3"><a href="#sec-late">4.2 A late rise in the last month</a></li>
+    <li class="toc-l3"><a href="#sec-4-3">4.3 Forgetting against learning</a></li>
+    <li class="toc-l3"><a href="#sec-relrate">4.4 Matching the rates</a></li>
+    <li class="toc-l3"><a href="#sec-4-5">4.5 Replay</a></li>
+    <li class="toc-l3"><a href="#sec-4-6">4.6 Forgetting within the Wikipedia stream</a></li>
+    <li class="toc-l3"><a href="#sec-4-7">4.7 How B uses its loops</a></li>
+    <li class="toc-l2"><a href="#sec-5">5 Discussion and limitations</a></li>
+    <li class="toc-l2"><a href="#sec-6">6 Conclusion</a></li>
+    <li class="toc-l2"><a href="#use-of-ai-tools">Use of AI tools</a></li>
+    <li class="toc-l2"><a href="#references">References</a></li>
+    <li class="toc-l2"><a href="#app-probes">Appendix A Fact probes</a></li>
+    <li class="toc-l2"><a href="#cite">How to cite</a></li>
+        </ol>
+      </details>
+
+      <div class="article-body paper-body">
+<h2 id="sec-1"><span class="paper-secnum">1</span> Introduction</h2>
+
+<p>A looped (recurrent-depth) transformer applies the same block of layers several times in one forward pass (Dehghani et al., <a class="cite" href="#ref-dehghani2019universaltransformers">2019</a>; Geiping et al., <a class="cite" href="#ref-geiping2025scalingtesttimecomputelatent">2025</a>; Zhu et al., <a class="cite" href="#ref-zhu2026scalinglatentreasoninglooped">2025</a>). It is possible for looped models to match larger dense models on reasoning tasks, but looping does not add knowledge storage: looped and dense models store roughly the same number of bits per parameter (Zhu et al., <a class="cite" href="#ref-zhu2026scalinglatentreasoninglooped">2025</a>). Language models that are kept up to date by more training on new data forget part of what they learned before (Li et al., <a class="cite" href="#ref-li2025ticlmwebscalebenchmarktimecontinual">2025</a>). In preliminary examination, we found no study that measures whether looping makes this worse and there are reasons to expect either outcome. Every update to a looped model changes a block that is used at every depth, so one gradient step may move the whole function further than in a dense model. Looping adds depth without parameters, and in MLPs and CNNs (Mirzadeh et al., <a class="cite" href="#ref-mirzadeh2022wideneuralnetworksforget">2022</a>), and in theory (Guha and Lakshman, <a class="cite" href="#ref-guha2024diminishingreturnswidthcontinual">2024</a>), extra depth does not reduce forgetting and actually can increase it. A looped model also has fewer different parameters for its compute, and may be closer to its storage capacity. On the other hand, a shared block has to work at every depth, which constrains how far any update can move it, and models grown by stacking copies of their layers forget modestly less (Süalp and Rezaei, <a class="cite" href="#ref-sualp2025mitigatingcatastrophicforgettingcontinual">2025</a>). The closest work installs a recurrent block in a pretrained model and finds that no second training stage could teach it a new task while keeping the installed mechanism and general capability, but has no dense baseline trained in the same sequence (Shapiro, <a class="cite" href="#ref-shapiro2026retrofittingrecurrentdepthpretrained">2026</a>).</p>
+
+<p>We compare three models that separate parameter count from computation: a 3-layer dense model (A), the same three layers looped four times (B), and a 12-layer dense model with B's compute and four times its non-embedding parameters (C). Each is pretrained on 1B tokens of FineWeb-Edu and then trained on four consecutive months of English Wikipedia edits from TemporalWiki (Jang et al., <a class="cite" href="#ref-jang2023temporalwikilifelongbenchmarktraining">2022</a>). Forgetting is the rise in FineWeb-Edu validation loss; learning is the drop in loss on Wikipedia articles held out from training. Our findings:</p>
+
+<ul>
+  <li>At the same peak learning rate in the continual phase, B forgets more than A in 12 of 12 paired runs (three seeds at each of three rates, and with replay). At the main rate the rise after four months is 0.67 nats for A and 0.83 for B.</li>
+  <li>B also learns more than A in 12 of 12 paired runs. At a third of the main rate, B learns as much as A does at the main rate and forgets less in every seed. B's extra forgetting at a fixed rate comes with extra learning.</li>
+  <li>The 3-layer model was pretrained at twice B's rate. With each continual rate set to a quarter of the model's own pretraining peak, B forgets about as much as A (0.83 against 0.82 nats) and learns more in every seed.</li>
+  <li>C, the dense model with B's compute, starts 0.2 nats lower. Its rise is sometimes larger than B's and sometimes smaller, and it ends with the lower FineWeb-Edu loss in 10 of 12 paired runs.</li>
+  <li>In B and C, but not in A, FineWeb-Edu loss sometimes rises again late in the last month (2 of 9 B runs and 4 of 9 C runs).</li>
+  <li>Replaying 25% FineWeb-Edu data cuts forgetting to about 0.1 nats in all three models, and learning goes up slightly in 9 of 9 runs.</li>
+  <li>Earlier Wikipedia months are not forgotten. In every model, their loss keeps falling while later months are trained.</li>
+</ul>
+
+<p>The weights of all runs are at <a href="https://doi.org/10.5281/zenodo.24766447" target="_blank" rel="noopener noreferrer">doi.org/10.5281/zenodo.24766447</a>, and the code and training logs at <a href="https://github.com/vincentlarkin/looping-transformers-paper" target="_blank" rel="noopener noreferrer">github.com/vincentlarkin/looping-transformers-paper</a>.</p>
+
+<h2 id="sec-2"><span class="paper-secnum">2</span> Related work</h2>
+
+<p><strong>Looped and recurrent-depth transformers.</strong> The Universal Transformer applies one layer repeatedly (Dehghani et al., <a class="cite" href="#ref-dehghani2019universaltransformers">2019</a>), and ALBERT shares parameters across all layers of an encoder (Lan et al., <a class="cite" href="#ref-lan2020albertlitebertselfsupervised">2020</a>). Recent work scales looped decoders for reasoning (Geiping et al., <a class="cite" href="#ref-geiping2025scalingtesttimecomputelatent">2025</a>; Zhu et al., <a class="cite" href="#ref-zhu2026scalinglatentreasoninglooped">2025</a>), shows that looped transformers match standard ones on in-context data-fitting tasks with under 10% of the parameters (Yang et al., <a class="cite" href="#ref-yang2024loopedtransformersbetterlearning">2024</a>), relaxes or routes the sharing (Tan et al., <a class="cite" href="#ref-tan2023sparseuniversaltransformer">2023</a>; Bae et al., <a class="cite" href="#ref-bae2025relaxedrecursivetransformerseffective">2025a</a>,<a class="cite" href="#ref-bae2025mixtureofrecursionslearningdynamicrecursive">b</a>), and compares looped and dense models at equal depth (Schwethelm et al., <a class="cite" href="#ref-schwethelm2026recurrenceworthisodepthscaling">2026</a>). Other work addresses training stability and depth scaling (Fu et al., <a class="cite" href="#ref-fu2026simplystabilizingloopfully">2026</a>; Li et al., <a class="cite" href="#ref-li2026deeploopdepthscalinglooped">2026</a>) and design choices such as input injection (Huang et al., <a class="cite" href="#ref-huang2026loopedmodelsrighti">2026</a>). Zhou et al. (<a class="cite" href="#ref-zhou2026learningcomputelearningretain">2026</a>) study retention across extra loops within one forward pass, and Kapl et al. (<a class="cite" href="#ref-kapl2026depthgrowthloopingshape">2026</a>) find that looped and depth-grown models acquire in-context learning earlier and retain it more strongly during training than a dense reference. None of these papers compares forgetting across sequential training.</p>
+
+<p><strong>Architecture and forgetting.</strong> Wider networks forget less, while deeper ones do not (Mirzadeh et al., <a class="cite" href="#ref-mirzadeh2022wideneuralnetworksforget">2022</a>; Guha and Lakshman, <a class="cite" href="#ref-guha2024diminishingreturnswidthcontinual">2024</a>). Larger pretrained models forget less (Ramasesh et al., <a class="cite" href="#ref-ramasesh2022effect">2022</a>), and forgetting is concentrated in some parameters more than others (Zhao et al., <a class="cite" href="#ref-zhao2023doescontinuallearningequally">2023</a>). Models grown by stacking layers, the nearest relative of looping, forget modestly less (Süalp and Rezaei, <a class="cite" href="#ref-sualp2025mitigatingcatastrophicforgettingcontinual">2025</a>). In medical imaging, a domain-incremental method that combines parameter isolation with token-adaptive recursion reports near-zero forgetting (Yu et al., <a class="cite" href="#ref-yu2026learningrecurtokenadaptiverecursion">2026</a>).</p>
+
+<p><strong>Continual pretraining.</strong> TiC-LM trains on monthly web crawls and finds that replaying older data is needed to avoid forgetting on generic web data, less so on specific domains (Li et al., <a class="cite" href="#ref-li2025ticlmwebscalebenchmarktimecontinual">2025</a>). TemporalWiki provides monthly Wikipedia diff sets with probes for changed and unchanged facts (Jang et al., <a class="cite" href="#ref-jang2023temporalwikilifelongbenchmarktraining">2022</a>). Self-supervised continual pretraining forgets less than supervised continual training (Cossu et al., <a class="cite" href="#ref-cossu2022continualpretrainingmitigatesforgetting">2022</a>), and forgetting in continual pretraining of aligned models has been measured (Li and Lee, <a class="cite" href="#ref-li2024examiningforgettingcontinualpretraining">2024</a>).</p>
+
+<h2 id="sec-3"><span class="paper-secnum">3</span> Setup</h2>
+
+<h3 id="sec-3-1"><span class="paper-secnum">3.1</span> Models</h3>
+
+<figure class="paper-table" id="tab-arms">
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Table 1">
+<table>
+  <thead>
+    <tr>
+      <th scope="col">Arm</th>
+      <th scope="col" class="center">Unique layers</th>
+      <th scope="col" class="center">Loops</th>
+      <th scope="col" class="center">Params (non-emb.)</th>
+      <th scope="col" class="center">Compute/token</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th scope="row">A: dense, iso-param</th>
+      <td class="center">3</td>
+      <td class="center">1</td>
+      <td class="center">60.7M (21.2M)</td>
+      <td class="center">1/4× B</td>
+    </tr>
+    <tr>
+      <th scope="row">B: looped</th>
+      <td class="center">3</td>
+      <td class="center">4</td>
+      <td class="center">60.7M (21.2M)</td>
+      <td class="center">1×</td>
+    </tr>
+    <tr>
+      <th scope="row">C: dense, iso-depth</th>
+      <td class="center">12</td>
+      <td class="center">1</td>
+      <td class="center">124.4M (85.0M)</td>
+      <td class="center">1×</td>
+    </tr>
+  </tbody>
+</table>
+  </div>
+  <figcaption><span class="paper-figure-label">Table 1.</span> The three arms. All use <i>d</i> = 768, 12 heads, context 1024, pre-LN and tied embeddings, following GPT-2 (Radford et al., <a class="cite" href="#ref-radford2019language">2019</a>).</figcaption>
+</figure>
+
+<h3 id="sec-3-2"><span class="paper-secnum">3.2</span> Pretraining</h3>
+
+<p>We train each arm on 1B tokens from FineWeb-Edu (sample-10BT) (Penedo et al., <a class="cite" href="#ref-penedo2024finewebdatasetsdecantingweb">2024</a>) using the GPT-2 tokenizer, holding out 10M tokens for validation. A batch contains 2<sup>19</sup> tokens (512 sequences of 1024). For optimization we use AdamW with <i>β</i> = (0.9, 0.95), <i>ε</i> = 10<sup>−8</sup>, and weight decay 0.1 on weight matrices, along with 100 warm-up steps, cosine decay to 10% of the peak rate, and gradient clipping at 1.0. The GPU is an RTX 2080 Super, which doesn't support bf16, so training runs in fp16 with autocast and a dynamic loss scale; steps skipped for overflow are still counted. At any given seed, every arm sees the same windows in the same order.</p>
+
+<p>We tune the peak rate separately for each arm. Each arm is trained for 200M tokens at 3×10<sup>−4</sup>, 6×10<sup>−4</sup>, and 1.2×10<sup>−3</sup> (seed 0), and whichever rate gives the lowest final validation loss is used for the full runs. If the best rate falls at the edge of the grid, we extend the grid by a factor of two in that direction, at most twice per arm. A full run that doesn't beat the final validation loss of the 200M-token run at the same rate is counted as diverged and repeated at the next lower rate in the grid. All arms are pretrained with seeds 0, 1, and 2. The rates we ended up with are 2.4×10<sup>−3</sup> for A and 1.2×10<sup>−3</sup> for B and C, all inside the final grid and no full run diverged.</p>
+
+<h3 id="sec-3-3"><span class="paper-secnum">3.3</span> Continual phase</h3>
+
+<p>Next we train each pretrained model on the TemporalWiki diff sets (Jang et al., <a class="cite" href="#ref-jang2023temporalwikilifelongbenchmarktraining">2022</a>). These are the pieces of English Wikipedia text that were added or changed between consecutive monthly snapshots from 2021: August–September, September–October, October–November, and November–December. We go through the four months in order.</p>
+
+<p>Held-out data is handled at the article level. We hash each article title and hold the article out if the hash lands in a fixed 0.8% slice of the hash range. Since the decision depends only on the title, an article that shows up in several months is held out in every one of them. From training we remove held-out articles, any chunk whose text appears verbatim in a held-out set, and any chunk that shares at least 25% of its 13-token windows with a held-out set. The diff sets contain a lot of repeated text across months and articles. That last filter removes 15–17% of each month's training tokens. After filtering, each month holds 238M–256M training tokens and 0.7M–1.7M held-out tokens. In the windows we evaluate on, no held-out chunk appears verbatim in any month's training data, and 3.1% of held-out 13-token sequences appear anywhere in it. For comparison, the first 160 windows of FineWeb-Edu's validation data share 1.0% of their chunks verbatim and 3.0% of their 13-token sequences with its training data. We train on 50M tokens per month of random 1024-token windows. Batches hold 2<sup>17</sup> tokens, so each month takes 381 steps. Each month warms up over 20 steps to the peak rate and decays to 10% of it by a cosine schedule.</p>
+
+<p>The AdamW moments and the loss scale carry over from the end of pretraining. In a short test run with a two-step warm-up, restarting AdamW from zero raised FineWeb-Edu validation loss from 3.60 to 4.05 within two steps, and it was still at 3.89 after four; with the state carried over, the same run reached 3.70 after four. Carrying the state over keeps that optimizer effect out of the forgetting measurements.</p>
+
+<p>The main condition uses a peak rate of 3×10<sup>−4</sup> and no replay, for every arm and seed. Every arm and seed also runs at peak rates of 10<sup>−4</sup> and 10<sup>−3</sup>, and with replay at the main rate: 25% of each batch's micro-batches come from the FineWeb-Edu training data. Replay keeps the compute the same and so trains on fewer new tokens. Because A was pretrained at twice the peak rate of B and C, the main rate is an eighth of A's pretraining peak but a quarter of B's and C's. We therefore also train A at 6×10<sup>−4</sup>, a quarter of its pretraining peak, for all three seeds.</p>
+
+<h3 id="sec-3-4"><span class="paper-secnum">3.4</span> Metrics</h3>
+
+<p>We evaluate before the first month and four times during each month. A loss is the mean next-token cross-entropy in nats over 160 fixed 1024-token windows (the first 160 of each held-out set).</p>
+
+<ul>
+  <li><em>Forgetting</em>: FineWeb-Edu validation loss after the last month minus before the first. We also report it after three of the four months, for a reason given in Section <a href="#sec-late">4.2</a>.</li>
+  <li><em>Learning</em>: loss on the held-out Wikipedia articles before the first month minus after the last, averaged over the four months' held-out sets.</li>
+  <li><em>Earlier-month forgetting</em>: for months 1–3, loss on that month's held-out set after the last month minus right after that month was trained.</li>
+</ul>
+
+<p>A model that learns more of the new data may also forget more of the old. We therefore compare forgetting both at equal peak rate and against learning across rates.</p>
+
+<h2 id="sec-4"><span class="paper-secnum">4</span> Results</h2>
+
+<h3 id="sec-4-1"><span class="paper-secnum">4.1</span> Main condition</h3>
+
+<p>Table <a href="#tab-main">2</a> and Figure <a href="#fig-curves">1</a> show the main condition. All three models learn quickly in the first month and slowly after. FineWeb-Edu loss rises in steps at the start of each month, when the rate is re-warmed: the first quarter of each month accounts for 66%, 68% and 49% of the total rise in A, B and C (25% if it were spread evenly). Part of what we measure as forgetting is therefore a response to the re-warm schedule. After three months forgetting is 0.63 for A, 0.75 for B and 0.84 for C. Per seed, B forgets more than A by +0.10, +0.17, +0.10 nats and C more than B by +0.13, +0.04, +0.09. After four months the means keep this order (0.67, 0.83, 0.98), and B still forgets more than A in every seed (+0.10, +0.31, +0.09), but C and B swap in one seed (C minus B: +0.39, −0.12, +0.19).</p>
+
+<p>B learns slightly more than A (0.61 vs 0.58 nats) from the same starting loss. C starts 0.2 nats lower on both data sets, so rises and drops alone flatter B in the comparison with C. Table <a href="#tab-ends">3</a> gives the losses themselves. In absolute terms B ends with the highest FineWeb-Edu loss of the three, after three months (4.354, against 4.251 for A and 4.263 for C) and after four (4.435, 4.291 and 4.412), and C ends with the lowest Wikipedia loss (3.505, against 3.631 for B and 3.668 for A). C's lead over A on FineWeb-Edu is gone after three months, but C still ends at or below B on both data sets.</p>
+
+<figure class="paper-table paper-wide" id="tab-main">
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Table 2">
+<table>
+  <thead>
+    <tr>
+      <th scope="col"></th>
+      <th colspan="3" scope="colgroup" class="col-group">FineWeb-Edu</th>
+      <th colspan="2" scope="colgroup" class="col-group">Held-out Wikipedia</th>
+    </tr>
+    <tr>
+      <th scope="col">Arm</th>
+      <th scope="col" class="num">Start loss</th>
+      <th scope="col" class="num">Rise, 3 mo.</th>
+      <th scope="col" class="num">Rise, 4 mo.</th>
+      <th scope="col" class="num">Start loss</th>
+      <th scope="col" class="num">Drop, 4 mo.</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th scope="row">A: dense 3 layers</th>
+      <td class="num">3.624 ± 0.005</td>
+      <td class="num">0.627 ± 0.004</td>
+      <td class="num">0.667 ± 0.005</td>
+      <td class="num">4.245 ± 0.009</td>
+      <td class="num">0.576 ± 0.009</td>
+    </tr>
+    <tr>
+      <th scope="row">B: looped 3×4</th>
+      <td class="num">3.605 ± 0.002</td>
+      <td class="num">0.749 ± 0.044</td>
+      <td class="num">0.830 ± 0.130</td>
+      <td class="num">4.238 ± 0.004</td>
+      <td class="num">0.607 ± 0.003</td>
+    </tr>
+    <tr>
+      <th scope="row">C: dense 12 layers</th>
+      <td class="num">3.427 ± 0.005</td>
+      <td class="num">0.836 ± 0.022</td>
+      <td class="num">0.984 ± 0.144</td>
+      <td class="num">4.050 ± 0.007</td>
+      <td class="num">0.545 ± 0.003</td>
+    </tr>
+  </tbody>
+</table>
+  </div>
+  <figcaption><span class="paper-figure-label">Table 2.</span> Main condition: peak rate 3×10<sup>−4</sup>, no replay; mean ± standard deviation over three seeds, in nats. Forgetting is the rise in FineWeb-Edu validation loss after three and after four months; learning is the drop in held-out Wikipedia loss over the four months.</figcaption>
+</figure>
+
+<figure class="paper-table" id="tab-ends">
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Table 3">
+<table>
+  <thead>
+    <tr>
+      <th scope="col">Arm</th>
+      <th scope="col" class="num">FineWeb-Edu, 3 mo.</th>
+      <th scope="col" class="num">FineWeb-Edu, 4 mo.</th>
+      <th scope="col" class="num">Wikipedia, 4 mo.</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th scope="row">A: dense 3 layers</th>
+      <td class="num">4.251 ± 0.007</td>
+      <td class="num">4.291 ± 0.008</td>
+      <td class="num">3.668 ± 0.001</td>
+    </tr>
+    <tr>
+      <th scope="row">B: looped 3×4</th>
+      <td class="num">4.354 ± 0.045</td>
+      <td class="num">4.435 ± 0.130</td>
+      <td class="num">3.631 ± 0.001</td>
+    </tr>
+    <tr>
+      <th scope="row">C: dense 12 layers</th>
+      <td class="num">4.263 ± 0.017</td>
+      <td class="num">4.412 ± 0.143</td>
+      <td class="num">3.505 ± 0.006</td>
+    </tr>
+  </tbody>
+</table>
+  </div>
+  <figcaption><span class="paper-figure-label">Table 3.</span> Losses at the end of the continual phase, main condition (peak rate 3×10<sup>−4</sup>, no replay); mean ± standard deviation over three seeds, in nats. Table <a href="#tab-main">2</a> gives the losses before the first month.</figcaption>
+</figure>
+
+<figure class="paper-figure paper-wide" id="fig-curves">
+  <img src="/images/papers/looped-forgetting/curves.webp" width="1654" height="738" alt="Two line charts over the four continual months: FineWeb-Edu loss rising in steps for models A, B and C, and held-out Wikipedia loss falling." loading="lazy" decoding="async">
+  <figcaption><span class="paper-figure-label">Figure 1.</span> FineWeb-Edu loss (left) and held-out Wikipedia loss (right) over the continual phase, main condition.</figcaption>
+</figure>
+
+<h3 id="sec-late"><span class="paper-secnum">4.2</span> A late rise in the last month</h3>
+
+<p>In some runs FineWeb-Edu loss rises again in the second half of the last month, while the learning rate is decaying and Wikipedia loss is still falling. Counting a rise of more than 0.05 nats from mid-month to the end, it occurs in 0 of 12 A runs, 2 of 9 B runs and 4 of 9 C runs without replay. In B these are seed 1 at 3×10<sup>−4</sup> (0.20), seed 1 at 10<sup>−3</sup> (0.18); in C, seed 0 at 3×10<sup>−4</sup> (0.29), seed 1 at 3×10<sup>−4</sup> (0.06), seed 1 at 10<sup>−3</sup> (0.16), seed 2 at 3×10<sup>−4</sup> (0.11) (late rise in nats). None of these runs had loss spikes or skipped steps, and their gradient norms in the last month match those of the other seeds. We scored each of the 160 FineWeb-Edu evaluation windows at the start and end of every run. The rise is spread over the windows, not concentrated in a few: B seed 1 at the main rate rises by a median of 0.93 nats per window, against 0.70 for B seed 2. Of the late-rise runs, 3 have a seed of the same arm and rate without one. Against that seed, the median window rises 0.18–0.31 nats more, and the mean 0.20–0.27 nats more. At a given seed every arm sees the same training windows in the same order, and seed 1 shows a late rise in both B and C at both 3×10<sup>−4</sup> and 10<sup>−3</sup>, so the order of the data plays a part. It does not explain it alone: C seed 0 has the largest late rise at 3×10<sup>−4</sup> and none at 10<sup>−3</sup>. In our runs the late rise belongs to the two arms with 12 layers of effective depth, so we treat it as part of the result, not as noise. It also makes the end point depend on the seed, so we report forgetting after three months alongside it: at the main rate the standard deviation over seeds is 0.04 instead of 0.13 for B and 0.02 instead of 0.14 for C.</p>
+
+<h3 id="sec-4-3"><span class="paper-secnum">4.3</span> Forgetting against learning</h3>
+
+<p>Figure <a href="#fig-tradeoff">2</a> and Table <a href="#tab-sweep">4</a> show every condition, each with three seeds. Forgetting rises with the rate in all three models. The one exception is C seed 0 after four months: its late rise at 3×10<sup>−4</sup> takes its forgetting there above that of its run at 10<sup>−3</sup>. Learning does not rise with the rate: every model learns most at 3×10<sup>−4</sup> and least at 10<sup>−3</sup>.</p>
+
+<p>At each rate B forgets more than A and also learns more, in every seed. At matched learning B forgets less: at 10<sup>−4</sup>, B learns 0.58 nats and forgets 0.54, while A at 3×10<sup>−4</sup> learns 0.58 and forgets 0.67. Seed by seed, B minus A is 0.00, +0.01, +0.01 nats in learning and −0.13, −0.13, −0.13 in forgetting (−0.15, −0.15, −0.15 after three months). B at 10<sup>−4</sup> learns more than A does at any rate we tried, and forgets less than A at 3×10<sup>−4</sup> and above. Only A at 10<sup>−4</sup> forgets less, and it also learns less; no B run learns as little, so we cannot compare the two at that amount of learning.</p>
+
+<p>C learns the least at 3×10<sup>−4</sup> and 10<sup>−3</sup>, and about as much as A at 10<sup>−4</sup>. Its rise is close to B's at 10<sup>−4</sup> (C minus B: +0.01, +0.04, +0.01), larger on average at the main rate, and above or below B's at 10<sup>−3</sup> depending on the seed (−0.11, +0.02, 0.00).</p>
+
+<figure class="paper-figure" id="fig-tradeoff">
+  <img src="/images/papers/looped-forgetting/tradeoff.webp" width="996" height="718" alt="Scatter plot of forgetting against learning for models A, B and C at each learning rate, with and without replay." loading="lazy" decoding="async">
+  <figcaption><span class="paper-figure-label">Figure 2.</span> Forgetting against learning. Filled markers: peak rates 10<sup>−4</sup>, 3×10<sup>−4</sup> and 10<sup>−3</sup> without replay, and 6×10<sup>−4</sup> for A; hollow markers: 25% replay at 3×10<sup>−4</sup>. Each point is the mean over three seeds, with bars showing the standard deviation.</figcaption>
+</figure>
+
+<figure class="paper-table paper-wide" id="tab-sweep">
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Table 4">
+<table>
+  <thead>
+    <tr>
+      <th scope="col"></th>
+      <th scope="col" class="num"></th>
+      <th scope="col" class="num"></th>
+      <th scope="col" class="num"></th>
+      <th colspan="2" scope="colgroup" class="col-group">Forgetting</th>
+      <th scope="col" class="num"></th>
+    </tr>
+    <tr>
+      <th scope="col">Arm</th>
+      <th scope="col" class="num">Peak rate</th>
+      <th scope="col" class="num">Rel. rate</th>
+      <th scope="col" class="num">Replay</th>
+      <th scope="col" class="num">3 mo.</th>
+      <th scope="col" class="num">4 mo.</th>
+      <th scope="col" class="num">Learning</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th scope="row">A</th>
+      <td class="num">10<sup>−4</sup></td>
+      <td class="num">1/24</td>
+      <td class="num">0</td>
+      <td class="num">0.388 ± 0.008</td>
+      <td class="num">0.450 ± 0.010</td>
+      <td class="num">0.545 ± 0.008</td>
+    </tr>
+    <tr>
+      <th scope="row">A</th>
+      <td class="num">3×10<sup>−4</sup></td>
+      <td class="num">1/8</td>
+      <td class="num">0</td>
+      <td class="num">0.627 ± 0.004</td>
+      <td class="num">0.667 ± 0.005</td>
+      <td class="num">0.576 ± 0.009</td>
+    </tr>
+    <tr>
+      <th scope="row">A</th>
+      <td class="num">6×10<sup>−4</sup></td>
+      <td class="num">1/4</td>
+      <td class="num">0</td>
+      <td class="num">0.788 ± 0.015</td>
+      <td class="num">0.820 ± 0.026</td>
+      <td class="num">0.561 ± 0.009</td>
+    </tr>
+    <tr>
+      <th scope="row">A</th>
+      <td class="num">10<sup>−3</sup></td>
+      <td class="num">0.42</td>
+      <td class="num">0</td>
+      <td class="num">0.925 ± 0.040</td>
+      <td class="num">0.950 ± 0.056</td>
+      <td class="num">0.531 ± 0.011</td>
+    </tr>
+    <tr>
+      <th scope="row">A</th>
+      <td class="num">3×10<sup>−4</sup></td>
+      <td class="num">1/8</td>
+      <td class="num">0.25</td>
+      <td class="num">0.091 ± 0.001</td>
+      <td class="num">0.094 ± 0.001</td>
+      <td class="num">0.584 ± 0.007</td>
+    </tr>
+    <tr class="row-group">
+      <th scope="row">B</th>
+      <td class="num">10<sup>−4</sup></td>
+      <td class="num">1/12</td>
+      <td class="num">0</td>
+      <td class="num">0.476 ± 0.006</td>
+      <td class="num">0.538 ± 0.005</td>
+      <td class="num">0.583 ± 0.004</td>
+    </tr>
+    <tr>
+      <th scope="row">B</th>
+      <td class="num">3×10<sup>−4</sup></td>
+      <td class="num">1/4</td>
+      <td class="num">0</td>
+      <td class="num">0.749 ± 0.044</td>
+      <td class="num">0.830 ± 0.130</td>
+      <td class="num">0.607 ± 0.003</td>
+    </tr>
+    <tr>
+      <th scope="row">B</th>
+      <td class="num">10<sup>−3</sup></td>
+      <td class="num">0.83</td>
+      <td class="num">0</td>
+      <td class="num">1.106 ± 0.085</td>
+      <td class="num">1.173 ± 0.103</td>
+      <td class="num">0.563 ± 0.012</td>
+    </tr>
+    <tr>
+      <th scope="row">B</th>
+      <td class="num">3×10<sup>−4</sup></td>
+      <td class="num">1/4</td>
+      <td class="num">0.25</td>
+      <td class="num">0.110 ± 0.001</td>
+      <td class="num">0.110 ± 0.001</td>
+      <td class="num">0.620 ± 0.003</td>
+    </tr>
+    <tr class="row-group">
+      <th scope="row">C</th>
+      <td class="num">10<sup>−4</sup></td>
+      <td class="num">1/12</td>
+      <td class="num">0</td>
+      <td class="num">0.487 ± 0.012</td>
+      <td class="num">0.561 ± 0.016</td>
+      <td class="num">0.543 ± 0.005</td>
+    </tr>
+    <tr>
+      <th scope="row">C</th>
+      <td class="num">3×10<sup>−4</sup></td>
+      <td class="num">1/4</td>
+      <td class="num">0</td>
+      <td class="num">0.836 ± 0.022</td>
+      <td class="num">0.984 ± 0.144</td>
+      <td class="num">0.545 ± 0.003</td>
+    </tr>
+    <tr>
+      <th scope="row">C</th>
+      <td class="num">10<sup>−3</sup></td>
+      <td class="num">0.83</td>
+      <td class="num">0</td>
+      <td class="num">1.175 ± 0.161</td>
+      <td class="num">1.140 ± 0.146</td>
+      <td class="num">0.479 ± 0.002</td>
+    </tr>
+    <tr>
+      <th scope="row">C</th>
+      <td class="num">3×10<sup>−4</sup></td>
+      <td class="num">1/4</td>
+      <td class="num">0.25</td>
+      <td class="num">0.101 ± 0.000</td>
+      <td class="num">0.102 ± 0.001</td>
+      <td class="num">0.572 ± 0.007</td>
+    </tr>
+  </tbody>
+</table>
+  </div>
+  <figcaption><span class="paper-figure-label">Table 4.</span> Every condition; mean ± standard deviation over three seeds, in nats. Rel. rate is the continual peak rate divided by the arm's pretraining peak rate. Forgetting is the rise in FineWeb-Edu loss after three and after four months; learning is the drop in held-out Wikipedia loss over the four months.</figcaption>
+</figure>
+
+<h3 id="sec-relrate"><span class="paper-secnum">4.4</span> Matching the rates</h3>
+
+<p>The main rate is an eighth of A's pretraining peak but a quarter of B's and C's. At a quarter of its own peak (6×10<sup>−4</sup>), A forgets 0.79 after three months and 0.82 after four, against 0.75 and 0.83 for B and 0.84 and 0.98 for C (Figure <a href="#fig-relrate">3</a>). After three months B forgets no more than A in any seed (B minus A: −0.05, 0.00, −0.06) and less than C in every seed. After four months the late rise in B seed 1 puts it above A in that seed (B minus A: −0.04, +0.13, −0.06). B learns more than A in every seed (0.61 against 0.56 nats). Measured at the same fraction of each model's own pretraining rate, the looped model forgets about as much as the dense model with the same parameters, and learns more. The comparison puts A past its best-learning rate: A learns less at 6×10<sup>−4</sup> than at the main rate.</p>
+
+<p>Table <a href="#tab-matchings">5</a> sets the ways of matching A and B side by side. Every arm learns most at 3×10<sup>−4</sup>, so running each arm at its own best-learning rate gives the main condition again, where B forgets more.</p>
+
+<figure class="paper-table paper-wide" id="tab-matchings">
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Table 5">
+<table>
+  <thead>
+    <tr>
+      <th scope="col"></th>
+      <th colspan="2" scope="colgroup" class="col-group">Peak rate</th>
+      <th colspan="2" scope="colgroup" class="col-group">Forgetting, 3 / 4 mo.</th>
+      <th scope="col" class="center">Learning</th>
+      <th scope="col" class="center">B − A, 4 mo.</th>
+    </tr>
+    <tr>
+      <th scope="col">Matching</th>
+      <th scope="col" class="center">A</th>
+      <th scope="col" class="center">B</th>
+      <th scope="col" class="center">A</th>
+      <th scope="col" class="center">B</th>
+      <th scope="col" class="center">A / B</th>
+      <th scope="col" class="center">by seed</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th scope="row">Same rate</th>
+      <td class="center">10<sup>−4</sup></td>
+      <td class="center">10<sup>−4</sup></td>
+      <td class="center">0.39 / 0.45</td>
+      <td class="center">0.48 / 0.54</td>
+      <td class="center">0.54 / 0.58</td>
+      <td class="center">+0.09, +0.08, +0.09</td>
+    </tr>
+    <tr>
+      <th scope="row">Same rate<sup>*</sup></th>
+      <td class="center">3×10<sup>−4</sup></td>
+      <td class="center">3×10<sup>−4</sup></td>
+      <td class="center">0.63 / 0.67</td>
+      <td class="center">0.75 / 0.83</td>
+      <td class="center">0.58 / 0.61</td>
+      <td class="center">+0.10, +0.31, +0.09</td>
+    </tr>
+    <tr>
+      <th scope="row">Same rate</th>
+      <td class="center">10<sup>−3</sup></td>
+      <td class="center">10<sup>−3</sup></td>
+      <td class="center">0.92 / 0.95</td>
+      <td class="center">1.11 / 1.17</td>
+      <td class="center">0.53 / 0.56</td>
+      <td class="center">+0.25, +0.27, +0.15</td>
+    </tr>
+    <tr>
+      <th scope="row">Same fraction of peak</th>
+      <td class="center">6×10<sup>−4</sup></td>
+      <td class="center">3×10<sup>−4</sup></td>
+      <td class="center">0.79 / 0.82</td>
+      <td class="center">0.75 / 0.83</td>
+      <td class="center">0.56 / 0.61</td>
+      <td class="center">−0.04, +0.13, −0.06</td>
+    </tr>
+    <tr>
+      <th scope="row">Same learning</th>
+      <td class="center">3×10<sup>−4</sup></td>
+      <td class="center">10<sup>−4</sup></td>
+      <td class="center">0.63 / 0.67</td>
+      <td class="center">0.48 / 0.54</td>
+      <td class="center">0.58 / 0.58</td>
+      <td class="center">−0.13, −0.13, −0.13</td>
+    </tr>
+  </tbody>
+</table>
+  </div>
+  <figcaption><span class="paper-figure-label">Table 5.</span> A against B under each way of matching their continual rates; means over three seeds, in nats. Peak: the arm's own pretraining peak rate (each at a quarter of it). Forgetting after three and four months; learning over the four months; the last column is B minus A in forgetting after four months, seed by seed. <sup>*</sup>Also each arm's best-learning rate.</figcaption>
+</figure>
+
+<figure class="paper-figure" id="fig-relrate">
+  <img src="/images/papers/looped-forgetting/relative_rate.webp" width="979" height="687" alt="Scatter plot of forgetting after four months against the continual rate relative to each model&#x27;s pretraining rate." loading="lazy" decoding="async">
+  <figcaption><span class="paper-figure-label">Figure 3.</span> Forgetting after four months against the continual peak rate divided by each arm's pretraining peak rate. Small markers are single runs; large markers are the mean over runs at that rate.</figcaption>
+</figure>
+
+<h3 id="sec-4-5"><span class="paper-secnum">4.5</span> Replay</h3>
+
+<p>With 25% of each batch drawn from FineWeb-Edu, forgetting falls to 0.09, 0.11 and 0.10 nats for A, B and C, 85–91% less than without replay in each run. Learning does not fall even though a quarter fewer Wikipedia tokens are seen; it rises slightly in 9 of 9 runs (A 0.58, B 0.62, C 0.57). With replay the three models forget about the same amount, although B still forgets slightly more than A in every seed (B minus A: +0.02, +0.02, +0.02 nats). No run with replay has a late rise.</p>
+
+<h3 id="sec-4-6"><span class="paper-secnum">4.6</span> Forgetting within the Wikipedia stream</h3>
+
+<p>In the main condition, earlier months are not forgotten. Their held-out loss keeps falling after they are trained, by −0.039, −0.038 and −0.014 nats on average for A, B and C, because the months share most of their distribution: of the drop on the month being trained, only 0.07–0.08 nats is specific to that month, measured against the drop on months not yet trained. All the forgetting we measure is therefore on the pretraining data. TemporalWiki's fact probes gave no usable signal at this scale (Appendix <a href="#app-probes">A</a>).</p>
+
+<h3 id="sec-4-7"><span class="paper-secnum">4.7</span> How B uses its loops</h3>
+
+<p>We score B's three pretrained checkpoints on 64 FineWeb-Edu validation windows after 1 to 8 passes through its block stack, using <code>loop_probe.py</code>. Over the three seeds the loss is 5.37–5.46 after one pass, 4.38–4.45 after two, 3.79–3.81 after three and 3.60 after four, the number of passes used in training. More passes make it worse: 3.68–3.70 after five and 4.28–4.33 after eight. The RMS of the residual stream grows at every pass, from about 0.95 after the first to about 1.94 after the fourth. B uses all four of its passes, and it does not extrapolate to more.</p>
+
+<h2 id="sec-5"><span class="paper-secnum">5</span> Discussion and limitations</h2>
+
+<p>Whether B forgets more than A depends on how their continual rates are matched (Table <a href="#tab-matchings">5</a>). At the same peak rate B forgets more, at every rate and in every seed. Matched by the fraction of each model's own pretraining peak, the two forget about the same. Matched by how much they learn, B forgets less, in every seed. Since B learns more than A at every rate, its extra forgetting at a fixed rate comes with extra learning. It looks more like the effect of a larger step size than a weakness of weight sharing. A possible mechanism is that Adam limits how far each parameter moves per step, while a shared parameter is applied four times, so the same step changes B's output more than it changes A's. B's best pretraining rate is half of A's, which fits that reading, although C, which shares nothing, prefers the same rate as B. The rate-matched comparisons remove the step-size difference without explaining it; we have not tested the mechanism directly. They also leave the low end open: A at 10<sup>−4</sup> forgets less than any B run, and no B run learns as little as it does.</p>
+
+<p>Against C, the dense model with the same compute, the rise gives no consistent order: C rises more than B in 6 of 12 paired runs after four months and 8 of 12 after three. C starts 0.2 nats lower, ends with the lower FineWeb-Edu loss in 10 of 12 paired runs, and ends with the lower Wikipedia loss in 12 of 12. We therefore do not read the comparison with C as B forgetting less.</p>
+
+<p>The study is small. The models have 60.7M–124.4M parameters and are pretrained on 1B tokens, less than compute-optimal for C. There is one pretraining corpus and one continual stream, and the stream is close to the pretraining distribution. What we measure is the loss on the pretraining distribution, not the loss of specific facts: the fact probes gave no signal at this scale, and most of the rise follows the monthly re-warm of the learning rate. B is a weak looped model. Four times A's compute buys it only 0.02 nats in pretraining (3.60 against 3.62), so its forgetting may not reflect looped models that use their loops well. Embeddings are 65% of A's and B's parameters (39.4M of 60.7M), so weight sharing affects only the remaining 21.2M. Each condition has three seeds. B is a plain looped model, without input injection, loop embeddings or residual scaling, and its residual stream grows with every pass. The rate check used 200M tokens, of which the 100 warm-up steps are a quarter; this favours higher rates than a 1B-token run would, and the factor-of-two grid is coarse, so the relative rates in Section <a href="#sec-relrate">4.4</a> carry that uncertainty. We measure losses only, not downstream tasks. The training steps of the reported runs took 5.3 GPU-days in fp16 on a single consumer GPU, not counting evaluation or runs we discarded.</p>
+
+<h2 id="sec-6"><span class="paper-secnum">6</span> Conclusion</h2>
+
+<p>At the same continual learning rate, a looped transformer forgot more of its pretraining data than a dense model with the same parameters, in every seed and at every rate we tried. It also learned more at every rate. At a lower rate it learned as much as the dense model while forgetting less, and with each model's rate scaled to its own pretraining rate it forgot about as much. Against a dense model with the same compute, which started from a lower loss, there was no consistent order. Replay removed most forgetting in all three. In this setting, weight sharing did not make forgetting worse for the amount learned.</p>
+
+<h2 id="use-of-ai-tools">Use of AI tools</h2>
+
+<p>We used Claude (Anthropic) tooling, such as the Claude Code harness, in working with this project: to write the initial training and analysis code, to monitor the experiments, and in first draft. The research question is the author's, as are the decisions on the design and on the claims of the paper, and the author takes full responsibility for its contents. Every number in the paper is produced from the training logs by the released final analysis script.</p>
+
+<h2 id="references">References</h2>
+<ol class="paper-references">
+  <li id="ref-bae2025relaxedrecursivetransformerseffective">Sangmin Bae, Adam Fisch, Hrayr Harutyunyan, Ziwei Ji, Seungyeon Kim, and Tal Schuster. Relaxed recursive transformers: Effective parameter sharing with layer-wise lora, 2025a. <a href="https://arxiv.org/abs/2410.20672" target="_blank" rel="noopener noreferrer">arxiv.org/abs/2410.20672</a></li>
+  <li id="ref-bae2025mixtureofrecursionslearningdynamicrecursive">Sangmin Bae, Yujin Kim, Reza Bayat, Sungnyun Kim, Jiyoun Ha, Tal Schuster, Adam Fisch, Hrayr Harutyunyan, Ziwei Ji, Aaron Courville, and Se-Young Yun. Mixture-of-recursions: Learning dynamic recursive depths for adaptive token-level computation, 2025b. <a href="https://arxiv.org/abs/2507.10524" target="_blank" rel="noopener noreferrer">arxiv.org/abs/2507.10524</a></li>
+  <li id="ref-cossu2022continualpretrainingmitigatesforgetting">Andrea Cossu, Tinne Tuytelaars, Antonio Carta, Lucia Passaro, Vincenzo Lomonaco, and Davide Bacciu. Continual pre-training mitigates forgetting in language and vision, 2022. <a href="https://arxiv.org/abs/2205.09357" target="_blank" rel="noopener noreferrer">arxiv.org/abs/2205.09357</a></li>
+  <li id="ref-dehghani2019universaltransformers">Mostafa Dehghani, Stephan Gouws, Oriol Vinyals, Jakob Uszkoreit, and Łukasz Kaiser. Universal transformers, 2019. <a href="https://arxiv.org/abs/1807.03819" target="_blank" rel="noopener noreferrer">arxiv.org/abs/1807.03819</a></li>
+  <li id="ref-fu2026simplystabilizingloopfully">Rao Fu, Zixuan Yang, Jiankun Zhang, Jing Ma, Hechang Chen, Yu Li, and Yi Chang. Simply stabilizing the loop via fully looped transformer, 2026. <a href="https://arxiv.org/abs/2605.18797" target="_blank" rel="noopener noreferrer">arxiv.org/abs/2605.18797</a></li>
+  <li id="ref-geiping2025scalingtesttimecomputelatent">Jonas Geiping, Sean McLeish, Neel Jain, John Kirchenbauer, Siddharth Singh, Brian R. Bartoldson, Bhavya Kailkhura, Abhinav Bhatele, and Tom Goldstein. Scaling up test-time compute with latent reasoning: A recurrent depth approach, 2025. <a href="https://arxiv.org/abs/2502.05171" target="_blank" rel="noopener noreferrer">arxiv.org/abs/2502.05171</a></li>
+  <li id="ref-guha2024diminishingreturnswidthcontinual">Etash Guha and Vihan Lakshman. On the diminishing returns of width for continual learning, 2024. <a href="https://arxiv.org/abs/2403.06398" target="_blank" rel="noopener noreferrer">arxiv.org/abs/2403.06398</a></li>
+  <li id="ref-huang2026loopedmodelsrighti">Benhao Huang, Chufan Shi, Junlin Chen, Shicheng Wen, Zhengzhong Liu, Eric Xing, and Xuezhe Ma. Towards looped models done right, part i: Topology, input injection, recurrent-state design, 2026. <a href="https://arxiv.org/abs/2610.23036" target="_blank" rel="noopener noreferrer">arxiv.org/abs/2610.23036</a></li>
+  <li id="ref-jang2023temporalwikilifelongbenchmarktraining">Joel Jang, Seonghyeon Ye, Changho Lee, Sohee Yang, Joongbo Shin, Janghoon Han, Gyeonghun Kim, and Minjoon Seo. Temporalwiki: A lifelong benchmark for training and evaluating ever-evolving language models, 2022. <a href="https://arxiv.org/abs/2204.14211" target="_blank" rel="noopener noreferrer">arxiv.org/abs/2204.14211</a></li>
+  <li id="ref-kapl2026depthgrowthloopingshape">Ferdinand Kapl, Kaitlin Maile, Stefan Bauer, and Johannes von Oswald. How depth growth and looping shape in-context learning in language models, 2026. <a href="https://arxiv.org/abs/2610.31421" target="_blank" rel="noopener noreferrer">arxiv.org/abs/2610.31421</a></li>
+  <li id="ref-lan2020albertlitebertselfsupervised">Zhenzhong Lan, Mingda Chen, Sebastian Goodman, Kevin Gimpel, Piyush Sharma, and Radu Soricut. Albert: A lite bert for self-supervised learning of language representations, 2020. <a href="https://arxiv.org/abs/1909.11942" target="_blank" rel="noopener noreferrer">arxiv.org/abs/1909.11942</a></li>
+  <li id="ref-li2024examiningforgettingcontinualpretraining">Chen-An Li and Hung-Yi Lee. Examining forgetting in continual pre-training of aligned large language models, 2024. <a href="https://arxiv.org/abs/2401.03129" target="_blank" rel="noopener noreferrer">arxiv.org/abs/2401.03129</a></li>
+  <li id="ref-li2025ticlmwebscalebenchmarktimecontinual">Jeffrey Li, Mohammadreza Armandpour, Iman Mirzadeh, Sachin Mehta, Vaishaal Shankar, Raviteja Vemulapalli, Samy Bengio, Oncel Tuzel, Mehrdad Farajtabar, Hadi Pouransari, and Fartash Faghri. Tic-lm: A web-scale benchmark for time-continual llm pretraining, 2025. <a href="https://arxiv.org/abs/2504.02107" target="_blank" rel="noopener noreferrer">arxiv.org/abs/2504.02107</a></li>
+  <li id="ref-li2026deeploopdepthscalinglooped">Shuzhen Li, Yifan Zhang, Jiacheng Guo, Quanquan Gu, and Mengdi Wang. Deeploop: Depth scaling for looped transformers, 2026. <a href="https://arxiv.org/abs/2607.13491" target="_blank" rel="noopener noreferrer">arxiv.org/abs/2607.13491</a></li>
+  <li id="ref-mirzadeh2022wideneuralnetworksforget">Seyed Iman Mirzadeh, Arslan Chaudhry, Dong Yin, Huiyi Hu, Razvan Pascanu, Dilan Gorur, and Mehrdad Farajtabar. Wide neural networks forget less catastrophically, 2022. <a href="https://arxiv.org/abs/2110.11526" target="_blank" rel="noopener noreferrer">arxiv.org/abs/2110.11526</a></li>
+  <li id="ref-penedo2024finewebdatasetsdecantingweb">Guilherme Penedo, Hynek Kydlíček, Loubna Ben Allal, Anton Lozhkov, Margaret Mitchell, Colin Raffel, Leandro Von Werra, and Thomas Wolf. The fineweb datasets: Decanting the web for the finest text data at scale, 2024. <a href="https://arxiv.org/abs/2406.17557" target="_blank" rel="noopener noreferrer">arxiv.org/abs/2406.17557</a></li>
+  <li id="ref-radford2019language">Alec Radford, Jeffrey Wu, Rewon Child, David Luan, Dario Amodei, and Ilya Sutskever. Language models are unsupervised multitask learners. Technical report, OpenAI, 2019.</li>
+  <li id="ref-ramasesh2022effect">Vinay Venkatesh Ramasesh, Aitor Lewkowycz, and Ethan Dyer. Effect of scale on catastrophic forgetting in neural networks. In <em>International Conference on Learning Representations</em>, 2022.</li>
+  <li id="ref-schwethelm2026recurrenceworthisodepthscaling">Kristian Schwethelm, Daniel Rueckert, and Georgios Kaissis. How much is one recurrence worth? iso-depth scaling laws for looped language models, 2026. <a href="https://arxiv.org/abs/2604.21106" target="_blank" rel="noopener noreferrer">arxiv.org/abs/2604.21106</a></li>
+  <li id="ref-shapiro2026retrofittingrecurrentdepthpretrained">Mark Shapiro. Retrofitting recurrent depth into a pretrained language model: Installation, extrapolation, transfer, and retention at two parameter budgets, 2026. <a href="https://arxiv.org/abs/2608.11233" target="_blank" rel="noopener noreferrer">arxiv.org/abs/2608.11233</a></li>
+  <li id="ref-sualp2025mitigatingcatastrophicforgettingcontinual">Ege Süalp and Mina Rezaei. Mitigating catastrophic forgetting in continual learning through model growth, 2025. <a href="https://arxiv.org/abs/2509.01213" target="_blank" rel="noopener noreferrer">arxiv.org/abs/2509.01213</a></li>
+  <li id="ref-tan2023sparseuniversaltransformer">Shawn Tan, Yikang Shen, Zhenfang Chen, Aaron Courville, and Chuang Gan. Sparse universal transformer, 2023. <a href="https://arxiv.org/abs/2310.07096" target="_blank" rel="noopener noreferrer">arxiv.org/abs/2310.07096</a></li>
+  <li id="ref-yang2024loopedtransformersbetterlearning">Liu Yang, Kangwook Lee, Robert Nowak, and Dimitris Papailiopoulos. Looped transformers are better at learning learning algorithms, 2024. <a href="https://arxiv.org/abs/2311.12424" target="_blank" rel="noopener noreferrer">arxiv.org/abs/2311.12424</a></li>
+  <li id="ref-yu2026learningrecurtokenadaptiverecursion">Nanxi Yu, Kang Li, Ye Du, Xiaowei Hu, Weihua Yang, and Shujun Wang. Learning when to recur: Token-adaptive recursion for imbalanced ophthalmic domain incremental learning, 2026. <a href="https://arxiv.org/abs/2609.32785" target="_blank" rel="noopener noreferrer">arxiv.org/abs/2609.32785</a></li>
+  <li id="ref-zhao2023doescontinuallearningequally">Haiyan Zhao, Tianyi Zhou, Guodong Long, Jing Jiang, and Chengqi Zhang. Does continual learning equally forget all parameters?, 2023. <a href="https://arxiv.org/abs/2304.04158" target="_blank" rel="noopener noreferrer">arxiv.org/abs/2304.04158</a></li>
+  <li id="ref-zhou2026learningcomputelearningretain">Peilong Zhou, Hongtao Zhang, Yulong Huang, Cangyuan Li, Mingyu Chen, and Ying Wang. Learning to compute is not learning to retain or reuse in looped transformers, 2026. <a href="https://arxiv.org/abs/2610.19768" target="_blank" rel="noopener noreferrer">arxiv.org/abs/2610.19768</a></li>
+  <li id="ref-zhu2026scalinglatentreasoninglooped">Rui-Jie Zhu, Zixuan Wang, Kai Hua, Tianyu Zhang, Ziniu Li, Haoran Que, Boyi Wei, Zixin Wen, Fan Yin, He Xing, Lu Li, Jiajun Shi, Kaijing Ma, Shanda Li, Taylor Kergan, Andrew Smith, Xingwei Qu, Mude Hui, Bohong Wu, Qiyang Min, Hongzhi Huang, Xun Zhou, Wei Ye, Jiaheng Liu, Jian Yang, Yunfeng Shi, Chenghua Lin, Enduo Zhao, Tianle Cai, Ge Zhang, Wenhao Huang, Yoshua Bengio, and Jason Eshraghian. Scaling latent reasoning via looped language models, 2025. <a href="https://arxiv.org/abs/2510.25741" target="_blank" rel="noopener noreferrer">arxiv.org/abs/2510.25741</a></li>
+</ol>
+
+<h2 id="app-probes"><span class="paper-secnum">Appendix A</span> Fact probes</h2>
+
+<p>Each TemporalWiki probe is a (subject, relation, object) triple from Wikidata. We score the mean negative log-likelihood of the object's tokens given “subject relation”. Probe losses stay between 7.9 and 9.4 nats for every model throughout training. Averaged over months and seeds, the drop on a month's changed facts while that month is trained is at most 0.05 nats in any condition, and in single months it moves by up to 0.31 nats in either direction. At this model size the probes do not separate the arms, and we do not use them.</p>
+      </div>
+
+      <section class="paper-cite" aria-labelledby="cite">
+        <h2 id="cite">How to cite</h2>
+        <p>Larkin, V. (2026). <em>Do Looped Transformers Forget More? Weight Sharing and Catastrophic Forgetting in Continual Pretraining</em> [Preprint]. Zenodo. <a href="https://doi.org/10.5281/zenodo.24766447" target="_blank" rel="noopener noreferrer">https://doi.org/10.5281/zenodo.24766447</a></p>
+        <pre><code>@misc{larkin2026looped,
+  author    = {Larkin, Vincent},
+  title     = {Do Looped Transformers Forget More? Weight Sharing and Catastrophic Forgetting in Continual Pretraining},
+  year      = {2026},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.24766447},
+  url       = {https://doi.org/10.5281/zenodo.24766447}
+}</code></pre>
+      </section>
+
+      <footer class="article-footer">
+        <p>HTML edition of the preprint published on Zenodo on Dec 3, 2026. The PDF on Zenodo is the version of record.</p>
+        <p><a href="/news.html">← All articles</a></p>
+      </footer>
+    </article>
+  </main>
+
+  <div id="site-footer"></div>
+  <script defer src="/js/boot.js?v=20261204-articles"></script>
+</body>
+</html>

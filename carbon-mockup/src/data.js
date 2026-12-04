@@ -202,6 +202,7 @@ export const papers = [
     summary:
       "Does running the same layers several times per pass change how much a language model forgets when it keeps training on new data? Three GPT-2-style models, 1B tokens of pretraining, four months of Wikipedia edits.",
     doi: "10.5281/zenodo.24766447",
+    page: "/papers/looped-forgetting.html",
     code: "https://github.com/vincentlarkin/looping-transformers-paper",
   },
 ];

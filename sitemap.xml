@@ -8,7 +8,7 @@
   </url>
   <url>
     <loc>https://vincentlarkin.com/about.html</loc>
-    <lastmod>2026-09-12</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -19,8 +19,14 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://vincentlarkin.com/papers/looped-forgetting.html</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
     <loc>https://vincentlarkin.com/news.html</loc>
-    <lastmod>2026-09-12</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>

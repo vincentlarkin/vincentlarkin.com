@@ -654,6 +654,14 @@ function About() {
             </span>
             <ArrowUpRight size={20} />
           </a>
+          <a href={`https://orcid.org/${papers[0].orcid}`} {...external}>
+            <OrcidIcon size={24} />
+            <span>
+              <small>ORCID iD</small>
+              {papers[0].orcid}
+            </span>
+            <ArrowUpRight size={20} />
+          </a>
         </div>
       </section>
     </>
@@ -702,9 +710,7 @@ function PaperFeature({ paper }) {
       </div>
       <h2 className="paper-title">
         <StarFilled size={24} className="paper-star" aria-hidden="true" />
-        <a href={url} {...external}>
-          {paper.title}
-        </a>
+        <a href={paper.page}>{paper.title}</a>
       </h2>
       <p className="paper-subtitle">{paper.subtitle}</p>
       <p className="byline">
@@ -725,8 +731,12 @@ function PaperFeature({ paper }) {
       </p>
       <p className="paper-summary">{t(paper.summary)}</p>
       <div className="paper-links">
+        <a className="text-link" href={paper.page}>
+          {t("Read the paper")}
+          <ArrowRight size={16} />
+        </a>
         <a className="text-link" href={url} {...external}>
-          {t("Read the paper on Zenodo")}
+          {t("Source on Zenodo")}
           <ArrowUpRight size={16} />
         </a>
         <a className="text-link" href={paper.code} {...external}>
@@ -1046,6 +1056,11 @@ function App() {
       title: n.label,
       category: "Page",
       href: hrefFor(n.id),
+    })),
+    ...papers.map((p) => ({
+      title: `${p.title} ${p.subtitle}`,
+      category: "Paper",
+      href: p.page,
     })),
     ...articles.map((a) => ({
       title: a.title,
